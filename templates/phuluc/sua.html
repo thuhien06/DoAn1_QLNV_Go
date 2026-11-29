@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sửa phụ lục hợp đồng</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+<div class="employee-page">
+
+    <h1 class="page-title">SỬA PHỤ LỤC HỢP ĐỒNG</h1>
+
+    <div class="employee-table-wrapper">
+
+        <form action="/phuluc/sua" method="POST">
+
+            <input type="hidden" name="id" value="{{.ID}}">
+
+            <div class="form-group">
+                <label>Mã phụ lục</label>
+                <input type="text" value="{{.MaPhuLuc}}" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Mã hợp đồng gốc</label>
+                <input type="text" value="{{.MaHD}}" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Mã nhân viên</label>
+                <input type="text" value="{{.MaNV}}" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Nhóm hợp đồng</label>
+                <input type="text" value="{{.NhomHopDong}}" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Nội dung điều chỉnh</label>
+                <input type="text" value="{{.NoiDungDieuChinh}}" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Nội dung cũ</label>
+                <textarea name="noi_dung_cu" rows="4" required>{{.NoiDungCu}}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Nội dung mới</label>
+                <textarea name="noi_dung_moi" rows="4" required>{{.NoiDungMoi}}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Ngày áp dụng</label>
+                <input
+                    type="date"
+                    name="ngay_ap_dung"
+                    value="{{.NgayApDung}}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Lý do điều chỉnh</label>
+                <textarea name="ly_do" rows="4" required>{{.LyDo}}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Ngày tạo</label>
+                <input type="text" value="{{.NgayTao}}" readonly>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit">Lưu thay đổi</button>
+                <a href="/phuluc">Quay lại</a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

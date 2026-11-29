@@ -3,6 +3,7 @@ package routes
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"html/template"
 	"net/http"
 	"net/url"
@@ -314,7 +315,6 @@ func TimHopDongGoc(db *sql.DB) http.HandlerFunc {
 func TaoPhuLuc(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 
-		// Các nội dung được phép điều chỉnh theo từng nhóm
 		noiDungTheoNhom := map[string]map[string]string{
 			"lao_dong": {
 				"dieu_chinh_luong":     "Điều chỉnh mức lương",
@@ -340,6 +340,9 @@ func TaoPhuLuc(db *sql.DB) http.HandlerFunc {
 			},
 		}
 
+		// =========================
+		// XỬ LÝ LƯU PHỤ LỤC
+		// =========================
 		if r.Method == http.MethodPost {
 			idHopDong := strings.TrimSpace(r.FormValue("id_hop_dong"))
 			noiDung := strings.TrimSpace(r.FormValue("noi_dung_dieu_chinh"))
@@ -351,20 +354,22 @@ func TaoPhuLuc(db *sql.DB) http.HandlerFunc {
 			if idHopDong == "" || noiDung == "" ||
 				noiDungCu == "" || noiDungMoi == "" ||
 				ngayApDung == "" || lyDo == "" {
-				http.Error(w, "Vui lòng nhập đầy đủ thông tin phụ lục.",
-					http.StatusBadRequest)
+				http.Error(w, "Vui lòng nhập đầy đủ thông tin phụ lục.", http.StatusBadRequest)
 				return
 			}
 
-			// Kiểm tra ID hợp đồng
 			id, err := strconv.Atoi(idHopDong)
 			if err != nil || id <= 0 {
-				http.Error(w, "Mã hợp đồng không hợp lệ.",
-					http.StatusBadRequest)
+				http.Error(w, "Mã hợp đồng không hợp lệ.", http.StatusBadRequest)
 				return
 			}
 
-			// Lấy nhóm hợp đồng và kiểm tra hiệu lực
+			if _, err := time.Parse("2006-01-02", ngayApDung); err != nil {
+				http.Error(w, "Ngày áp dụng không hợp lệ.", http.StatusBadRequest)
+				return
+			}
+
+			// Kiểm tra hợp đồng gốc còn hiệu lực
 			var nhomHopDong string
 
 			err = db.QueryRow(`
@@ -377,29 +382,31 @@ func TaoPhuLuc(db *sql.DB) http.HandlerFunc {
 
 			if err != nil {
 				if err == sql.ErrNoRows {
-					http.Error(w, "Hợp đồng gốc không tồn tại hoặc đã hết hiệu lực.",
-						http.StatusBadRequest)
+					http.Error(w, "Hợp đồng gốc không tồn tại hoặc đã hết hiệu lực.", http.StatusBadRequest)
 					return
 				}
 
-				http.Error(w, "Lỗi kiểm tra hợp đồng: "+err.Error(),
-					http.StatusInternalServerError)
+				http.Error(w, "Lỗi kiểm tra hợp đồng: "+err.Error(), http.StatusInternalServerError)
 				return
 			}
 
-			// Kiểm tra nội dung điều chỉnh có thuộc nhóm hợp đồng không
 			tenNoiDung, hopLe := noiDungTheoNhom[nhomHopDong][noiDung]
 			if !hopLe {
-				http.Error(w, "Nội dung điều chỉnh không hợp lệ.",
-					http.StatusBadRequest)
+				http.Error(w, "Nội dung điều chỉnh không hợp lệ.", http.StatusBadRequest)
 				return
 			}
 
-			// Sinh mã phụ lục
-			maPhuLuc := "PL" + strconv.FormatInt(time.Now().UnixNano(), 10)
+			// Bắt đầu transaction
+			tx, err := db.Begin()
+			if err != nil {
+				http.Error(w, "Không thể bắt đầu lưu phụ lục.", http.StatusInternalServerError)
+				return
+			}
 
-			// Lưu phụ lục
-			_, err = db.Exec(`
+			// Tạo mã tạm để chèn bản ghi
+			maTam := "TMP" + strconv.FormatInt(time.Now().UnixNano(), 10)
+
+			result, err := tx.Exec(`
 				INSERT INTO phuluchopdong (
 					ma_phu_luc,
 					id_hop_dong,
@@ -412,7 +419,7 @@ func TaoPhuLuc(db *sql.DB) http.HandlerFunc {
 				)
 				VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 			`,
-				maPhuLuc,
+				maTam,
 				id,
 				nhomHopDong,
 				tenNoiDung,
@@ -423,8 +430,36 @@ func TaoPhuLuc(db *sql.DB) http.HandlerFunc {
 			)
 
 			if err != nil {
-				http.Error(w, "Lỗi lưu phụ lục: "+err.Error(),
-					http.StatusInternalServerError)
+				tx.Rollback()
+				http.Error(w, "Lỗi lưu phụ lục: "+err.Error(), http.StatusInternalServerError)
+				return
+			}
+
+			// Lấy ID vừa tạo
+			idMoi, err := result.LastInsertId()
+			if err != nil {
+				tx.Rollback()
+				http.Error(w, "Không lấy được ID phụ lục.", http.StatusInternalServerError)
+				return
+			}
+
+			// Tạo mã phụ lục ngắn theo ID
+			maPhuLuc := fmt.Sprintf("PL%06d", idMoi)
+
+			_, err = tx.Exec(`
+				UPDATE phuluchopdong
+				SET ma_phu_luc = ?
+				WHERE id = ?
+			`, maPhuLuc, idMoi)
+
+			if err != nil {
+				tx.Rollback()
+				http.Error(w, "Lỗi tạo mã phụ lục: "+err.Error(), http.StatusInternalServerError)
+				return
+			}
+
+			if err := tx.Commit(); err != nil {
+				http.Error(w, "Lỗi hoàn tất lưu phụ lục.", http.StatusInternalServerError)
 				return
 			}
 
@@ -432,120 +467,23 @@ func TaoPhuLuc(db *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		if r.Method == http.MethodPost {
-
-			idHopDong := strings.TrimSpace(r.FormValue("id_hop_dong"))
-			noiDung := strings.TrimSpace(r.FormValue("noi_dung_dieu_chinh"))
-			noiDungCu := strings.TrimSpace(r.FormValue("noi_dung_cu"))
-			noiDungMoi := strings.TrimSpace(r.FormValue("noi_dung_moi"))
-			ngayApDung := strings.TrimSpace(r.FormValue("ngay_ap_dung"))
-			lyDo := strings.TrimSpace(r.FormValue("ly_do"))
-
-			if idHopDong == "" || noiDung == "" ||
-				noiDungCu == "" || noiDungMoi == "" ||
-				ngayApDung == "" || lyDo == "" {
-
-				http.Error(w, "Vui lòng nhập đầy đủ thông tin phụ lục.",
-					http.StatusBadRequest)
-				return
-			}
-
-			// Kiểm tra ID hợp đồng
-			id, err := strconv.Atoi(idHopDong)
-			if err != nil || id <= 0 {
-				http.Error(w, "Mã hợp đồng không hợp lệ.",
-					http.StatusBadRequest)
-				return
-			}
-
-			// Kiểm tra định dạng ngày
-			if _, err := time.Parse("2006-01-02", ngayApDung); err != nil {
-				http.Error(w, "Ngày áp dụng không hợp lệ.",
-					http.StatusBadRequest)
-				return
-			}
-
-			// Kiểm tra hợp đồng gốc còn hiệu lực
-			var nhomHopDong string
-
-			err = db.QueryRow(`
-        SELECT nhom_hop_dong
-        FROM hopdong
-        WHERE id = ?
-          AND ngay_bat_dau <= CURDATE()
-          AND (ngay_ket_thuc IS NULL OR ngay_ket_thuc >= CURDATE())
-    `, id).Scan(&nhomHopDong)
-
-			if err != nil {
-				if err == sql.ErrNoRows {
-					http.Error(w, "Hợp đồng gốc không tồn tại hoặc đã hết hiệu lực.",
-						http.StatusBadRequest)
-					return
-				}
-
-				http.Error(w, "Lỗi kiểm tra hợp đồng: "+err.Error(),
-					http.StatusInternalServerError)
-				return
-			}
-
-			// Kiểm tra nội dung điều chỉnh
-			tenNoiDung, hopLe := noiDungTheoNhom[nhomHopDong][noiDung]
-
-			if !hopLe {
-				http.Error(w, "Nội dung điều chỉnh không hợp lệ.",
-					http.StatusBadRequest)
-				return
-			}
-
-			// Sinh mã phụ lục
-			maPhuLuc := "PL" + strconv.FormatInt(time.Now().UnixNano(), 10)
-
-			// Lưu vào cơ sở dữ liệu
-			_, err = db.Exec(`
-        INSERT INTO phuluchopdong (
-            ma_phu_luc,
-            id_hop_dong,
-            nhom_hop_dong,
-            noi_dung_dieu_chinh,
-            noi_dung_cu,
-            noi_dung_moi,
-            ngay_ap_dung,
-            ly_do
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `,
-				maPhuLuc,
-				id,
-				nhomHopDong,
-				tenNoiDung,
-				noiDungCu,
-				noiDungMoi,
-				ngayApDung,
-				lyDo,
-			)
-
-			if err != nil {
-				http.Error(w, "Lỗi lưu phụ lục: "+err.Error(),
-					http.StatusInternalServerError)
-				return
-			}
-
-			http.Redirect(w, r, "/phuluc", http.StatusSeeOther)
+		// =========================
+		// HIỂN THỊ TRANG TẠO PHỤ LỤC
+		// =========================
+		if r.Method != http.MethodGet {
+			http.Error(w, "Phương thức không được hỗ trợ.", http.StatusMethodNotAllowed)
 			return
 		}
 
-		// Lấy thông tin từ bước 1
 		idHopDong := strings.TrimSpace(r.URL.Query().Get("id_hop_dong"))
 		noiDung := strings.TrimSpace(r.URL.Query().Get("noi_dung_dieu_chinh"))
 
 		id, err := strconv.Atoi(idHopDong)
 		if err != nil || id <= 0 {
-			http.Error(w, "Mã hợp đồng không hợp lệ.",
-				http.StatusBadRequest)
+			http.Error(w, "Mã hợp đồng không hợp lệ.", http.StatusBadRequest)
 			return
 		}
 
-		// Lấy tên nội dung điều chỉnh
 		var nhomHopDong string
 
 		err = db.QueryRow(`
@@ -557,19 +495,16 @@ func TaoPhuLuc(db *sql.DB) http.HandlerFunc {
 		`, id).Scan(&nhomHopDong)
 
 		if err != nil {
-			http.Error(w, "Hợp đồng gốc không tồn tại hoặc đã hết hiệu lực.",
-				http.StatusBadRequest)
+			http.Error(w, "Hợp đồng gốc không tồn tại hoặc đã hết hiệu lực.", http.StatusBadRequest)
 			return
 		}
 
 		tenNoiDung, hopLe := noiDungTheoNhom[nhomHopDong][noiDung]
 		if !hopLe {
-			http.Error(w, "Nội dung điều chỉnh không hợp lệ.",
-				http.StatusBadRequest)
+			http.Error(w, "Nội dung điều chỉnh không hợp lệ.", http.StatusBadRequest)
 			return
 		}
 
-		// Lấy thông tin hợp đồng và nhân viên
 		var data struct {
 			IDHopDong           int
 			MaHD                string
@@ -629,8 +564,7 @@ func TaoPhuLuc(db *sql.DB) http.HandlerFunc {
 		)
 
 		if err != nil {
-			http.Error(w, "Lỗi lấy thông tin hợp đồng: "+err.Error(),
-				http.StatusInternalServerError)
+			http.Error(w, "Lỗi lấy thông tin hợp đồng: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
 
@@ -639,7 +573,156 @@ func TaoPhuLuc(db *sql.DB) http.HandlerFunc {
 
 		tmpl, err := template.ParseFiles("templates/phuluc/tao.html")
 		if err != nil {
-			http.Error(w, "Lỗi tải giao diện tạo phụ lục: "+err.Error(),
+			http.Error(w, "Lỗi tải giao diện tạo phụ lục: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		if err := tmpl.Execute(w, data); err != nil {
+			http.Error(w, "Lỗi hiển thị giao diện: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+	}
+}
+
+// =========================
+// SỬA PHỤ LỤC
+// =========================
+func SuaPhuLuc(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+
+		if r.Method == http.MethodPost {
+			idStr := strings.TrimSpace(r.FormValue("id"))
+			noiDungCu := strings.TrimSpace(r.FormValue("noi_dung_cu"))
+			noiDungMoi := strings.TrimSpace(r.FormValue("noi_dung_moi"))
+			ngayApDung := strings.TrimSpace(r.FormValue("ngay_ap_dung"))
+			lyDo := strings.TrimSpace(r.FormValue("ly_do"))
+
+			id, err := strconv.Atoi(idStr)
+			if err != nil || id <= 0 {
+				http.Error(w, "ID phụ lục không hợp lệ.", http.StatusBadRequest)
+				return
+			}
+
+			if noiDungCu == "" || noiDungMoi == "" ||
+				ngayApDung == "" || lyDo == "" {
+				http.Error(w, "Vui lòng nhập đầy đủ thông tin.", http.StatusBadRequest)
+				return
+			}
+
+			if _, err := time.Parse("2006-01-02", ngayApDung); err != nil {
+				http.Error(w, "Ngày áp dụng không hợp lệ.", http.StatusBadRequest)
+				return
+			}
+
+			result, err := db.Exec(`
+				UPDATE phuluchopdong
+				SET noi_dung_cu = ?,
+					noi_dung_moi = ?,
+					ngay_ap_dung = ?,
+					ly_do = ?
+				WHERE id = ?
+			`, noiDungCu, noiDungMoi, ngayApDung, lyDo, id)
+
+			if err != nil {
+				http.Error(w, "Lỗi cập nhật phụ lục: "+err.Error(),
+					http.StatusInternalServerError)
+				return
+			}
+
+			affected, err := result.RowsAffected()
+			if err != nil {
+				http.Error(w, "Không kiểm tra được kết quả cập nhật.",
+					http.StatusInternalServerError)
+				return
+			}
+
+			if affected == 0 {
+				var tonTai int
+				err := db.QueryRow(
+					"SELECT COUNT(*) FROM phuluchopdong WHERE id = ?", id,
+				).Scan(&tonTai)
+
+				if err != nil || tonTai == 0 {
+					http.Error(w, "Không tìm thấy phụ lục cần sửa.",
+						http.StatusNotFound)
+					return
+				}
+			}
+
+			http.Redirect(w, r, "/phuluc", http.StatusSeeOther)
+			return
+		}
+
+		if r.Method != http.MethodGet {
+			http.Error(w, "Phương thức không được hỗ trợ.",
+				http.StatusMethodNotAllowed)
+			return
+		}
+
+		id, err := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("id")))
+		if err != nil || id <= 0 {
+			http.Error(w, "ID phụ lục không hợp lệ.", http.StatusBadRequest)
+			return
+		}
+
+		var data struct {
+			ID               int
+			MaPhuLuc         string
+			MaHD             string
+			MaNV             string
+			NhomHopDong      string
+			NoiDungDieuChinh string
+			NoiDungCu        string
+			NoiDungMoi       string
+			NgayApDung       string
+			LyDo             string
+			NgayTao          string
+		}
+
+		err = db.QueryRow(`
+			SELECT
+				pl.id,
+				COALESCE(pl.ma_phu_luc, ''),
+				COALESCE(hd.ma_hd, ''),
+				COALESCE(hd.ma_nv, ''),
+				COALESCE(pl.nhom_hop_dong, ''),
+				COALESCE(pl.noi_dung_dieu_chinh, ''),
+				COALESCE(pl.noi_dung_cu, ''),
+				COALESCE(pl.noi_dung_moi, ''),
+				COALESCE(DATE_FORMAT(pl.ngay_ap_dung, '%Y-%m-%d'), ''),
+				COALESCE(pl.ly_do, ''),
+				COALESCE(DATE_FORMAT(pl.ngay_tao, '%d/%m/%Y'), '')
+			FROM phuluchopdong pl
+			JOIN hopdong hd ON pl.id_hop_dong = hd.id
+			WHERE pl.id = ?
+		`, id).Scan(
+			&data.ID,
+			&data.MaPhuLuc,
+			&data.MaHD,
+			&data.MaNV,
+			&data.NhomHopDong,
+			&data.NoiDungDieuChinh,
+			&data.NoiDungCu,
+			&data.NoiDungMoi,
+			&data.NgayApDung,
+			&data.LyDo,
+			&data.NgayTao,
+		)
+
+		if err != nil {
+			if err == sql.ErrNoRows {
+				http.Error(w, "Không tìm thấy phụ lục.", http.StatusNotFound)
+				return
+			}
+
+			http.Error(w, "Lỗi lấy thông tin phụ lục: "+err.Error(),
+				http.StatusInternalServerError)
+			return
+		}
+
+		tmpl, err := template.ParseFiles("templates/phuluc/sua.html")
+		if err != nil {
+			http.Error(w, "Lỗi tải giao diện sửa phụ lục: "+err.Error(),
 				http.StatusInternalServerError)
 			return
 		}
@@ -649,5 +732,51 @@ func TaoPhuLuc(db *sql.DB) http.HandlerFunc {
 				http.StatusInternalServerError)
 			return
 		}
+	}
+}
+
+// =========================
+// XÓA PHỤ LỤC
+// =========================
+func XoaPhuLuc(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+
+		if r.Method != http.MethodPost {
+			http.Error(w, "Phương thức không được hỗ trợ.",
+				http.StatusMethodNotAllowed)
+			return
+		}
+
+		id, err := strconv.Atoi(strings.TrimSpace(r.FormValue("id")))
+		if err != nil || id <= 0 {
+			http.Error(w, "ID phụ lục không hợp lệ.", http.StatusBadRequest)
+			return
+		}
+
+		result, err := db.Exec(`
+			DELETE FROM phuluchopdong
+			WHERE id = ?
+		`, id)
+
+		if err != nil {
+			http.Error(w, "Lỗi xóa phụ lục: "+err.Error(),
+				http.StatusInternalServerError)
+			return
+		}
+
+		affected, err := result.RowsAffected()
+		if err != nil {
+			http.Error(w, "Không kiểm tra được kết quả xóa.",
+				http.StatusInternalServerError)
+			return
+		}
+
+		if affected == 0 {
+			http.Error(w, "Không tìm thấy phụ lục cần xóa.",
+				http.StatusNotFound)
+			return
+		}
+
+		http.Redirect(w, r, "/phuluc", http.StatusSeeOther)
 	}
 }

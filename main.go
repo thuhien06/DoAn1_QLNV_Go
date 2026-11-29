@@ -266,6 +266,8 @@ func main() {
 	http.HandleFunc("/phuluc/them", routes.ThemPhuLuc(db))
 	http.HandleFunc("/phuluc/tim-hop-dong", routes.TimHopDongGoc(db))
 	http.HandleFunc("/phuluc/tao", routes.TaoPhuLuc(db))
+	http.HandleFunc("/phuluc/sua", routes.SuaPhuLuc(db))
+	http.HandleFunc("/phuluc/xoa", routes.XoaPhuLuc(db))	
 
 	//////////////////QUẢN LÝ CÔNG
 

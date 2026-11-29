@@ -12,7 +12,6 @@
 
     <div class="employee-page">
 
-        <!-- TIÊU ĐỀ -->
         <h1 class="page-title">DANH SÁCH PHỤ LỤC HỢP ĐỒNG</h1>
 
         <!-- TÌM KIẾM + LỌC -->
@@ -68,7 +67,6 @@
                 >
 
                 <button type="submit">Tìm kiếm</button>
-
                 <a href="/phuluc">Xem tất cả</a>
 
             </form>
@@ -145,6 +143,26 @@
                             <a href="/phuluc/chi-tiet?id={{.ID}}">
                                 Chi tiết
                             </a>
+
+                            |
+
+                            <a href="/phuluc/sua?id={{.ID}}">
+                                Sửa
+                            </a>
+
+                            |
+
+                            <form action="/phuluc/xoa" method="POST"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('Bạn có chắc chắn muốn xóa phụ lục này không?');">
+
+                                <input type="hidden" name="id" value="{{.ID}}">
+
+                                <button type="submit">
+                                    Xóa
+                                </button>
+
+                            </form>
                         </td>
                     </tr>
 
