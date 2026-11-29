@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết phụ lục hợp đồng</title>
+    <link rel="stylesheet" href="/static/css/chitiet-hopdong.css">
+</head>
+
+<body>
+
+<div class="contract-paper">
+
+    <header class="contract-header">
+        <h3>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</h3>
+        <h4>Độc lập - Tự do - Hạnh phúc</h4>
+        <p>-------------------------</p>
+
+        <h1>PHỤ LỤC HỢP ĐỒNG</h1>
+        <h3>Số: {{.MaPhuLuc}}</h3>
+        <p>Kèm theo hợp đồng số: {{.MaHD}}</p>
+    </header>
+
+    <div class="contract-content">
+
+        <p><i>
+            Căn cứ hợp đồng số {{.MaHD}} đã được hai bên ký kết;
+        </i></p>
+
+        <p><i>
+            Căn cứ nhu cầu điều chỉnh và sự thỏa thuận của các bên;
+        </i></p>
+
+        <p>
+            Hôm nay, các bên thống nhất lập phụ lục hợp đồng
+            với những nội dung sau:
+        </p>
+
+        <h3 class="party-title">THÔNG TIN HỢP ĐỒNG GỐC</h3>
+
+        <p><strong>Mã hợp đồng:</strong> {{.MaHD}}</p>
+        <p><strong>Nhóm hợp đồng:</strong> {{.NhomHopDong}}</p>
+        <p><strong>Loại hợp đồng:</strong> {{.LoaiHopDong}}</p>
+        <p><strong>Ngày ký:</strong> {{.NgayKy}}</p>
+        <p><strong>Ngày bắt đầu:</strong> {{.NgayBatDau}}</p>
+        <p><strong>Ngày kết thúc:</strong>
+            {{if .NgayKetThuc}}{{.NgayKetThuc}}{{else}}Không xác định thời hạn{{end}}
+        </p>
+
+        {{if eq .NhomHopDong "lao_dong"}}
+
+        <h3 class="party-title">THÔNG TIN NGƯỜI LAO ĐỘNG</h3>
+
+        <p><strong>Mã nhân viên:</strong> {{.MaNV}}</p>
+        <p><strong>Họ và tên:</strong> {{.HoTen}}</p>
+        <p><strong>Ngày sinh:</strong> {{.NgaySinh}}</p>
+        <p><strong>Giới tính:</strong> {{.GioiTinh}}</p>
+        <p><strong>Số điện thoại:</strong> {{.SoDienThoai}}</p>
+        <p><strong>Email:</strong> {{.Email}}</p>
+        <p><strong>Địa chỉ:</strong> {{.DiaChi}}</p>
+        <p><strong>Phòng ban:</strong> {{.PhongBan}}</p>
+        <p><strong>Chức vụ:</strong> {{.ChucVu}}</p>
+
+        {{else}}
+
+        <h3 class="party-title">THÔNG TIN ĐỐI TÁC</h3>
+
+        <p><strong>Đối tác:</strong> {{.DoiTac}}</p>
+        <p><strong>Người đại diện:</strong> {{.NguoiDaiDien}}</p>
+
+        {{end}}
+
+        <h3>ĐIỀU 1. NỘI DUNG ĐIỀU CHỈNH</h3>
+
+        <p>
+            <strong>Nội dung điều chỉnh:</strong>
+            {{.NoiDungDieuChinh}}
+        </p>
+
+        <p><strong>Nội dung trước khi điều chỉnh:</strong></p>
+        <p>{{.NoiDungCu}}</p>
+
+        <p><strong>Nội dung sau khi điều chỉnh:</strong></p>
+        <p>{{.NoiDungMoi}}</p>
+
+        <h3>ĐIỀU 2. THỜI GIAN ÁP DỤNG</h3>
+
+        <p>
+            Phụ lục này có hiệu lực kể từ ngày:
+            <strong>{{.NgayApDung}}</strong>
+        </p>
+
+        <h3>ĐIỀU 3. LÝ DO ĐIỀU CHỈNH</h3>
+
+        <p>{{.LyDo}}</p>
+
+        <h3>ĐIỀU 4. ĐIỀU KHOẢN THI HÀNH</h3>
+
+        <p>
+            Các nội dung khác của hợp đồng số {{.MaHD}}
+            không được điều chỉnh tại phụ lục này vẫn giữ nguyên
+            giá trị và hiệu lực.
+        </p>
+
+        <p>
+            Phụ lục này là bộ phận không tách rời của hợp đồng gốc.
+            Hai bên xác nhận đã đọc, hiểu và đồng ý với các nội dung
+            được ghi trong phụ lục.
+        </p>
+
+        <div class="signature-date">
+            Ngày ...... tháng ...... năm ..........
+        </div>
+
+        <div class="signature-area">
+            <div>
+                <strong>ĐẠI DIỆN BÊN A</strong>
+                <p>(Ký, ghi rõ họ tên và đóng dấu)</p>
+                <br><br><br>
+                {{if .NguoiDaiDien}}
+                    <strong>{{.NguoiDaiDien}}</strong>
+                {{end}}
+            </div>
+
+            <div>
+                {{if eq .NhomHopDong "lao_dong"}}
+                    <strong>NGƯỜI LAO ĐỘNG</strong>
+                    <p>(Ký và ghi rõ họ tên)</p>
+                    <br><br><br>
+                    <strong>{{.HoTen}}</strong>
+                {{else}}
+                    <strong>ĐẠI DIỆN BÊN B</strong>
+                    <p>(Ký, ghi rõ họ tên và đóng dấu)</p>
+                {{end}}
+            </div>
+        </div>
+
+        <p><strong>Ngày tạo phụ lục:</strong> {{.NgayTao}}</p>
+
+    </div>
+
+    <div class="contract-actions">
+        <a href="/phuluc">Quay lại</a>
+        <a href="/phuluc/sua?id={{.ID}}">Sửa phụ lục</a>
+        <button onclick="window.print()">In phụ lục</button>
+    </div>
+
+</div>
+
+</body>
+</html>

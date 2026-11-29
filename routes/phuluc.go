@@ -780,3 +780,137 @@ func XoaPhuLuc(db *sql.DB) http.HandlerFunc {
 		http.Redirect(w, r, "/phuluc", http.StatusSeeOther)
 	}
 }
+
+// =========================
+// CHI TIẾT PHỤ LỤC
+// =========================
+func ChiTietPhuLuc(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+
+		if r.Method != http.MethodGet {
+			http.Error(w, "Phương thức không được hỗ trợ.", http.StatusMethodNotAllowed)
+			return
+		}
+
+		id, err := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("id")))
+		if err != nil || id <= 0 {
+			http.Error(w, "ID phụ lục không hợp lệ.", http.StatusBadRequest)
+			return
+		}
+
+		var data struct {
+			ID               int
+			MaPhuLuc         string
+			MaHD             string
+			MaNV             string
+			NhomHopDong      string
+			LoaiHopDong      string
+			NoiDungDieuChinh string
+			NoiDungCu        string
+			NoiDungMoi       string
+			NgayApDung       string
+			LyDo             string
+			NgayTao          string
+
+			NgayKy       string
+			NgayBatDau   string
+			NgayKetThuc  string
+			DoiTac       string
+			NguoiDaiDien string
+
+			HoTen       string
+			NgaySinh    string
+			GioiTinh    string
+			SoDienThoai string
+			Email       string
+			DiaChi      string
+			PhongBan    string
+			ChucVu      string
+		}
+
+		err = db.QueryRow(`
+			SELECT
+				pl.id,
+				COALESCE(pl.ma_phu_luc, ''),
+				COALESCE(hd.ma_hd, ''),
+				COALESCE(hd.ma_nv, ''),
+				COALESCE(pl.nhom_hop_dong, ''),
+				COALESCE(hd.loai_hop_dong, ''),
+				COALESCE(pl.noi_dung_dieu_chinh, ''),
+				COALESCE(pl.noi_dung_cu, ''),
+				COALESCE(pl.noi_dung_moi, ''),
+				COALESCE(DATE_FORMAT(pl.ngay_ap_dung, '%d/%m/%Y'), ''),
+				COALESCE(pl.ly_do, ''),
+				COALESCE(DATE_FORMAT(pl.ngay_tao, '%d/%m/%Y'), ''),
+
+				COALESCE(DATE_FORMAT(hd.ngay_ky, '%d/%m/%Y'), ''),
+				COALESCE(DATE_FORMAT(hd.ngay_bat_dau, '%d/%m/%Y'), ''),
+				COALESCE(DATE_FORMAT(hd.ngay_ket_thuc, '%d/%m/%Y'), ''),
+				COALESCE(hd.doi_tac, ''),
+				COALESCE(hd.nguoi_dai_dien, ''),
+
+				COALESCE(nv.ho_ten, ''),
+				COALESCE(DATE_FORMAT(nv.ngay_sinh, '%d/%m/%Y'), ''),
+				COALESCE(nv.gioi_tinh, ''),
+				COALESCE(nv.so_dien_thoai, ''),
+				COALESCE(nv.email, ''),
+				COALESCE(nv.dia_chi, ''),
+				COALESCE(nv.phong_ban, ''),
+				COALESCE(nv.chuc_vu, '')
+			FROM phuluchopdong pl
+			JOIN hopdong hd ON pl.id_hop_dong = hd.id
+			LEFT JOIN nhanvien nv ON hd.ma_nv = nv.ma_nv
+			WHERE pl.id = ?
+		`, id).Scan(
+			&data.ID,
+			&data.MaPhuLuc,
+			&data.MaHD,
+			&data.MaNV,
+			&data.NhomHopDong,
+			&data.LoaiHopDong,
+			&data.NoiDungDieuChinh,
+			&data.NoiDungCu,
+			&data.NoiDungMoi,
+			&data.NgayApDung,
+			&data.LyDo,
+			&data.NgayTao,
+			&data.NgayKy,
+			&data.NgayBatDau,
+			&data.NgayKetThuc,
+			&data.DoiTac,
+			&data.NguoiDaiDien,
+			&data.HoTen,
+			&data.NgaySinh,
+			&data.GioiTinh,
+			&data.SoDienThoai,
+			&data.Email,
+			&data.DiaChi,
+			&data.PhongBan,
+			&data.ChucVu,
+		)
+
+		if err != nil {
+			if err == sql.ErrNoRows {
+				http.Error(w, "Không tìm thấy phụ lục.", http.StatusNotFound)
+				return
+			}
+
+			http.Error(w, "Lỗi lấy thông tin phụ lục: "+err.Error(),
+				http.StatusInternalServerError)
+			return
+		}
+
+		tmpl, err := template.ParseFiles("templates/phuluc/chi-tiet.html")
+		if err != nil {
+			http.Error(w, "Lỗi tải giao diện chi tiết phụ lục: "+err.Error(),
+				http.StatusInternalServerError)
+			return
+		}
+
+		if err := tmpl.Execute(w, data); err != nil {
+			http.Error(w, "Lỗi hiển thị chi tiết phụ lục: "+err.Error(),
+				http.StatusInternalServerError)
+			return
+		}
+	}
+}

@@ -262,12 +262,63 @@ func main() {
 	)
 
 	////phu luc hop dong
-	http.HandleFunc("/phuluc", routes.DanhSachPhuLuc(db))
-	http.HandleFunc("/phuluc/them", routes.ThemPhuLuc(db))
-	http.HandleFunc("/phuluc/tim-hop-dong", routes.TimHopDongGoc(db))
-	http.HandleFunc("/phuluc/tao", routes.TaoPhuLuc(db))
-	http.HandleFunc("/phuluc/sua", routes.SuaPhuLuc(db))
-	http.HandleFunc("/phuluc/xoa", routes.XoaPhuLuc(db))	
+	http.HandleFunc("/phuluc",
+		routes.DaDangNhap(
+			routes.CoVaiTro("admin", "hr")(
+				routes.DanhSachPhuLuc(db),
+			),
+		),
+	)
+
+	http.HandleFunc("/phuluc/them",
+		routes.DaDangNhap(
+			routes.CoVaiTro("admin", "hr")(
+				routes.ThemPhuLuc(db),
+			),
+		),
+	)
+
+	http.HandleFunc("/phuluc/tim-hop-dong",
+		routes.DaDangNhap(
+			routes.CoVaiTro("admin", "hr")(
+				routes.TimHopDongGoc(db),
+			),
+		),
+	)
+
+	http.HandleFunc("/phuluc/tao",
+		routes.DaDangNhap(
+			routes.CoVaiTro("admin", "hr")(
+				routes.TaoPhuLuc(db),
+			),
+		),
+	)
+
+	http.HandleFunc(
+		"/phuluc/sua",
+		routes.DaDangNhap(
+			routes.CoVaiTro("admin", "hr")(
+				routes.SuaPhuLuc(db),
+			),
+		),
+	)
+
+	http.HandleFunc(
+		"/phuluc/xoa",
+		routes.DaDangNhap(
+			routes.CoVaiTro("admin", "hr")(
+				routes.XoaPhuLuc(db),
+			),
+		),
+	)
+
+	http.HandleFunc("/phuluc/chi-tiet",
+		routes.DaDangNhap(
+			routes.CoVaiTro("admin", "hr")(
+				routes.ChiTietPhuLuc(db),
+			),
+		),
+	)
 
 	//////////////////QUẢN LÝ CÔNG
 
