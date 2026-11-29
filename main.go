@@ -261,6 +261,14 @@ func main() {
 		),
 	)
 
+	http.HandleFunc("/hopdong-thongke",
+		routes.DaDangNhap(
+			routes.CoVaiTro("admin", "hr")(
+				routes.ThongKeHopDong(),
+			),
+		),
+	)
+
 	////phu luc hop dong
 	http.HandleFunc("/phuluc",
 		routes.DaDangNhap(

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thống kê hợp đồng</title>
+    <link rel="stylesheet" href="/static/css/thongke-hopdong.css">
+</head>
+
+<body>
+
+<div class="report-container">
+
+    <!-- TIÊU ĐỀ -->
+    <div class="report-header">
+        <h1>
+            <span class="report-icon">▥</span>
+            Thống kê hợp đồng
+        </h1>
+
+        <select class="report-filter">
+            <option>Tháng này</option>
+            <option>Tháng trước</option>
+            <option>Quý này</option>
+            <option>Năm nay</option>
+            <option>Tất cả thời gian</option>
+        </select>
+    </div>
+
+    <!-- 4 THẺ TỔNG QUAN -->
+    <div class="report-summary">
+
+        <div class="summary-card summary-total">
+            <div class="summary-icon">▤</div>
+            <div class="summary-info">
+                <h3>Tổng số hợp đồng</h3>
+                <strong>—</strong>
+                <p>Tổng hợp tất cả nhóm hợp đồng</p>
+            </div>
+        </div>
+
+        <div class="summary-card summary-labor">
+            <div class="summary-icon">♟</div>
+            <div class="summary-info">
+                <h3>Hợp đồng lao động</h3>
+                <strong>—</strong>
+                <p>Chiếm —% tổng số</p>
+            </div>
+        </div>
+
+        <div class="summary-card summary-business">
+            <div class="summary-icon">▣</div>
+            <div class="summary-info">
+                <h3>Hợp đồng kinh doanh</h3>
+                <strong>—</strong>
+                <p>Chiếm —% tổng số</p>
+            </div>
+        </div>
+
+        <div class="summary-card summary-operation">
+            <div class="summary-icon">⚙</div>
+            <div class="summary-info">
+                <h3>Hợp đồng vận hành</h3>
+                <strong>—</strong>
+                <p>Chiếm —% tổng số</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- KHU VỰC BIỂU ĐỒ -->
+    <div class="report-chart-row">
+
+        <div class="report-box status-chart">
+            <h2>◕ Tình trạng hợp đồng</h2>
+            <div class="chart-placeholder">
+                <span>Biểu đồ tình trạng hợp đồng</span>
+            </div>
+        </div>
+
+        <div class="report-box timeline-chart">
+            <h2>▦ Thống kê theo thời gian</h2>
+            <div class="chart-placeholder">
+                <span>Biểu đồ thống kê theo tháng</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- KHU VỰC THỐNG KÊ PHÍA DƯỚI -->
+    <div class="report-bottom-row">
+
+        <div class="report-box processing-box">
+            <h2>✓ Tình trạng xử lý</h2>
+
+            <div class="processing-list">
+                <div class="processing-item">
+                    <span class="status-dot gray"></span>
+                    <span>Chưa xử lý</span>
+                    <strong>—</strong>
+                </div>
+
+                <div class="processing-item">
+                    <span class="status-dot blue"></span>
+                    <span>Chờ tái ký</span>
+                    <strong>—</strong>
+                </div>
+
+                <div class="processing-item">
+                    <span class="status-dot green"></span>
+                    <span>Đã tái ký</span>
+                    <strong>—</strong>
+                </div>
+
+                <div class="processing-item">
+                    <span class="status-dot purple"></span>
+                    <span>Đã xác nhận kết thúc</span>
+                    <strong>—</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="report-box expiring-box">
+            <h2>◷ Hợp đồng sắp hết hạn</h2>
+
+            <div class="report-table-wrapper">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Mã hợp đồng</th>
+                            <th>Nhóm hợp đồng</th>
+                            <th>Loại hợp đồng</th>
+                            <th>Ngày hết hạn</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td colspan="5" class="empty-row">
+                                Dữ liệu sẽ được cập nhật
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <a href="/hopdong/sap-het-han" class="view-all">
+                Xem tất cả →
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

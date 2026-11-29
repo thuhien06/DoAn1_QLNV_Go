@@ -1,0 +1,299 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #f4f7fc;
+    font-family: Arial, sans-serif;
+    color: #172b4d;
+}
+
+.report-container {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+/* TIÊU ĐỀ */
+
+.report-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 5px 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #d5dfed;
+}
+
+.report-header h1 {
+    margin: 0;
+    font-size: 28px;
+    color: #172b4d;
+}
+
+.report-icon {
+    color: #3266ae;
+    margin-right: 10px;
+}
+
+.report-filter {
+    padding: 11px 16px;
+    border: 1px solid #cbd6e5;
+    border-radius: 9px;
+    background: white;
+    color: #263c5c;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+/* THẺ TỔNG QUAN */
+
+.report-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.summary-card {
+    min-height: 145px;
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    border: 1px solid #dce5f1;
+    border-radius: 12px;
+    background: white;
+}
+
+.summary-total {
+    background: #edf5ff;
+    border-color: #d3e4fb;
+}
+
+.summary-labor {
+    background: #effaf5;
+    border-color: #d6efe2;
+}
+
+.summary-business {
+    background: #fff7f0;
+    border-color: #f4e3d4;
+}
+
+.summary-operation {
+    background: #f5f1ff;
+    border-color: #e3d9fb;
+}
+
+.summary-icon {
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.8);
+    font-size: 30px;
+    color: #326cc0;
+}
+
+.summary-info h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.summary-info strong {
+    font-size: 32px;
+    color: #172b4d;
+}
+
+.summary-info p {
+    margin: 7px 0 0;
+    font-size: 13px;
+    color: #52647d;
+}
+
+/* CÁC KHUNG NỘI DUNG */
+
+.report-chart-row {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.report-bottom-row {
+    display: grid;
+    grid-template-columns: 1fr 2.2fr;
+    gap: 18px;
+}
+
+.report-box {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #dce5f1;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 2px 6px rgba(30, 60, 100, 0.03);
+}
+
+.report-box h2 {
+    margin: 0 0 18px;
+    font-size: 19px;
+    color: #193967;
+}
+
+/* KHUNG BIỂU ĐỒ */
+
+.status-chart,
+.timeline-chart {
+    min-height: 330px;
+}
+
+.chart-placeholder {
+    height: 245px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed #cbd8e9;
+    border-radius: 8px;
+    background: #fafcff;
+    color: #9aa9bc;
+    font-size: 14px;
+}
+
+/* TÌNH TRẠNG XỬ LÝ */
+
+.processing-box,
+.expiring-box {
+    min-height: 270px;
+}
+
+.processing-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.processing-item {
+    min-height: 44px;
+    display: grid;
+    grid-template-columns: 18px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 14px;
+}
+
+.processing-item strong {
+    padding-right: 10px;
+}
+
+.status-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+}
+
+.status-dot.gray {
+    background: #adb5bd;
+}
+
+.status-dot.blue {
+    background: #75baff;
+}
+
+.status-dot.green {
+    background: #13a66b;
+}
+
+.status-dot.purple {
+    background: #8750c8;
+}
+
+/* BẢNG HỢP ĐỒNG */
+
+.report-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.report-table th {
+    padding: 12px 10px;
+    background: #edf3fc;
+    color: #263b5b;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.report-table td {
+    padding: 13px 10px;
+    border-bottom: 1px solid #e5eaf2;
+}
+
+.empty-row {
+    text-align: center;
+    color: #9aa9bc;
+    height: 80px;
+}
+
+.view-all {
+    display: block;
+    margin-top: 15px;
+    text-align: right;
+    color: #1762c4;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.view-all:hover {
+    text-decoration: underline;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+    .report-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .report-chart-row,
+    .report-bottom-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 12px;
+    }
+
+    .report-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .report-header h1 {
+        font-size: 23px;
+    }
+
+    .report-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-card {
+        min-height: 120px;
+    }
+}
