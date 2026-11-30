@@ -3,6 +3,7 @@ package routes
 import (
 	"database/sql"
 	"html/template"
+	"log"
 	"net/http"
 	"strconv"
 	"time"
@@ -228,9 +229,14 @@ func SuaNhanVien(db *sql.DB) http.HandlerFunc {
 
 			// Lấy thông tin nhân viên từ database
 			err := db.QueryRow(`
-				SELECT id, ma_nv, ho_ten, ngay_sinh, gioi_tinh,
-				       so_dien_thoai, email, dia_chi, ngay_vao_lam,
-				       phong_ban, chuc_vu
+				SELECT id, ma_nv, ho_ten, ngay_sinh,
+					COALESCE(gioi_tinh, ''),
+					COALESCE(so_dien_thoai, ''),
+					COALESCE(email, ''),
+					COALESCE(dia_chi, ''),
+					ngay_vao_lam,
+					COALESCE(phong_ban, ''),
+					COALESCE(chuc_vu, '')
 				FROM nhanvien
 				WHERE id = ?
 			`, id).Scan(
@@ -249,7 +255,8 @@ func SuaNhanVien(db *sql.DB) http.HandlerFunc {
 
 			// Kiểm tra lỗi
 			if err != nil {
-				http.Error(w, "Không tìm thấy nhân viên", http.StatusNotFound)
+				log.Println("Lỗi SuaNhanVien:", err, "ID:", id)
+				http.Error(w, "Lỗi lấy thông tin nhân viên: "+err.Error(), http.StatusInternalServerError)
 				return
 			}
 

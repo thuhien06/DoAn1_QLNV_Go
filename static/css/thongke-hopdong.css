@@ -297,3 +297,12 @@ body {
         min-height: 120px;
     }
 }
+
+.chart-placeholder {
+    height: 245px;
+    position: relative;
+    padding: 10px;
+    border: 1px dashed #cbd8e9;
+    border-radius: 8px;
+    background: #fafcff;
+}

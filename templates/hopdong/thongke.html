@@ -35,7 +35,7 @@
             <div class="summary-icon">▤</div>
             <div class="summary-info">
                 <h3>Tổng số hợp đồng</h3>
-                <strong>—</strong>
+                <strong>{{.TongHopDong}}</strong>
                 <p>Tổng hợp tất cả nhóm hợp đồng</p>
             </div>
         </div>
@@ -44,7 +44,7 @@
             <div class="summary-icon">♟</div>
             <div class="summary-info">
                 <h3>Hợp đồng lao động</h3>
-                <strong>—</strong>
+                <strong>{{.HopDongLaoDong}}</strong>
                 <p>Chiếm —% tổng số</p>
             </div>
         </div>
@@ -53,7 +53,7 @@
             <div class="summary-icon">▣</div>
             <div class="summary-info">
                 <h3>Hợp đồng kinh doanh</h3>
-                <strong>—</strong>
+                <strong>{{.HopDongKinhDoanh}}</strong>
                 <p>Chiếm —% tổng số</p>
             </div>
         </div>
@@ -62,7 +62,7 @@
             <div class="summary-icon">⚙</div>
             <div class="summary-info">
                 <h3>Hợp đồng vận hành</h3>
-                <strong>—</strong>
+                <strong>{{.HopDongVanHanh}}</strong>
                 <p>Chiếm —% tổng số</p>
             </div>
         </div>
@@ -75,14 +75,14 @@
         <div class="report-box status-chart">
             <h2>◕ Tình trạng hợp đồng</h2>
             <div class="chart-placeholder">
-                <span>Biểu đồ tình trạng hợp đồng</span>
+                <canvas id="statusChart"></canvas>
             </div>
         </div>
 
         <div class="report-box timeline-chart">
             <h2>▦ Thống kê theo thời gian</h2>
             <div class="chart-placeholder">
-                <span>Biểu đồ thống kê theo tháng</span>
+                <canvas id="monthlyChart"></canvas>
             </div>
         </div>
 
@@ -98,62 +98,150 @@
                 <div class="processing-item">
                     <span class="status-dot gray"></span>
                     <span>Chưa xử lý</span>
-                    <strong>—</strong>
+                    <strong>{{.ChuaXuLy}}</strong>
                 </div>
 
                 <div class="processing-item">
                     <span class="status-dot blue"></span>
                     <span>Chờ tái ký</span>
-                    <strong>—</strong>
+                    <strong>{{.ChoTaiKy}}</strong>
                 </div>
 
                 <div class="processing-item">
                     <span class="status-dot green"></span>
                     <span>Đã tái ký</span>
-                    <strong>—</strong>
+                    <strong>{{.DaTaiKy}}</strong>
                 </div>
 
                 <div class="processing-item">
                     <span class="status-dot purple"></span>
                     <span>Đã xác nhận kết thúc</span>
-                    <strong>—</strong>
+                    <strong>{{.DaXacNhanKetThuc}}</strong>
                 </div>
             </div>
         </div>
 
         <div class="report-box expiring-box">
-            <h2>◷ Hợp đồng sắp hết hạn</h2>
+            <h2>▤ Số phụ lục theo hợp đồng</h2>
 
             <div class="report-table-wrapper">
                 <table class="report-table">
                     <thead>
                         <tr>
                             <th>Mã hợp đồng</th>
-                            <th>Nhóm hợp đồng</th>
                             <th>Loại hợp đồng</th>
-                            <th>Ngày hết hạn</th>
-                            <th>Trạng thái</th>
+                            <th>Tổng số phụ lục</th>
                         </tr>
                     </thead>
 
                     <tbody>
+                        {{range .DanhSachPhuLuc}}
                         <tr>
-                            <td colspan="5" class="empty-row">
-                                Dữ liệu sẽ được cập nhật
+                            <td>{{.MaHD}}</td>
+                            <td>{{.LoaiHopDong}}</td>
+                            <td>{{.TongPhuLuc}}</td>
+                        </tr>
+                        {{else}}
+                        <tr>
+                            <td colspan="3" class="empty-row">
+                                Chưa có hợp đồng nào
                             </td>
                         </tr>
+                        {{end}}
                     </tbody>
                 </table>
             </div>
 
-            <a href="/hopdong/sap-het-han" class="view-all">
-                Xem tất cả →
+            <a href="/phuluc" class="view-all">
+                Xem danh sách phụ lục →
             </a>
         </div>
 
     </div>
 
-</div>
+    <div class="report-footer">
+    <a href="/hopdong" class="btn-back-dashboard">
+        ← Quay lại quản lý hợp đồng
+    </a>
+    </div>
+
+</div>  
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script id="thongke-data" type="application/json">
+{
+    "dangHieuLuc": {{.DangHieuLuc}},
+    "sapHetHan": {{.SapHetHan}},
+    "daHetHan": {{.DaHetHan}},
+    "nhanThang": {{.NhanThangJSON}},
+    "soHopDong": {{.SoHopDongJSON}}
+}
+</script>
+
+<script>
+    // Lấy dữ liệu từ Go
+    const thongKe = JSON.parse(
+        document.getElementById('thongke-data').textContent
+    );
+
+    // Biểu đồ tình trạng hợp đồng
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Đang hiệu lực', 'Sắp hết hạn', 'Đã hết hạn'],
+            datasets: [{
+                data: [
+                    thongKe.dangHieuLuc,
+                    thongKe.sapHetHan,
+                    thongKe.daHetHan
+                ],
+                backgroundColor: ['#13a66b', '#f0ad4e', '#dc5555'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Biểu đồ hợp đồng theo tháng
+    new Chart(document.getElementById('monthlyChart'), {
+        type: 'bar',
+        data: {
+            labels: thongKe.nhanThang,
+            datasets: [{
+                label: 'Số hợp đồng',
+                data: thongKe.soHopDong,
+                backgroundColor: '#4c85d8',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+</script>
 
 </body>
 </html>
