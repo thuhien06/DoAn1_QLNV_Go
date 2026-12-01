@@ -237,16 +237,203 @@
 
 </div>
 
+{{else if eq .NhomHopDong "kinh_doanh"}}
+
+<div class="contract-paper">
+
+    <header class="contract-header">
+        <h3>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</h3>
+        <h4>Độc lập - Tự do - Hạnh phúc</h4>
+        <p>-------------------------</p>
+
+        <h1>HỢP ĐỒNG KINH DOANH</h1>
+        <h3>({{.LoaiHopDong}})</h3>
+        <p>Số: {{.MaHD}}</p>
+    </header>
+
+    <div class="contract-content">
+
+        <p><i>Căn cứ Bộ luật Dân sự hiện hành;</i></p>
+        <p><i>Căn cứ Luật Thương mại hiện hành;</i></p>
+        <p><i>Căn cứ nhu cầu và sự thỏa thuận của hai bên;</i></p>
+
+        <p>
+            Hôm nay, ngày
+            {{if .NgayKy}}{{.NgayKy.Format "02"}}{{else}}.....{{end}}
+            tháng
+            {{if .NgayKy}}{{.NgayKy.Format "01"}}{{else}}.....{{end}}
+            năm
+            {{if .NgayKy}}{{.NgayKy.Format "2006"}}{{else}}..........{{end}},
+            chúng tôi gồm:
+        </p>
+
+        <h3 class="party-title">BÊN A: ĐẠI DIỆN CÔNG TY</h3>
+
+        <p>Công ty: ........................................................................................</p>
+        <p>Địa chỉ: ..........................................................................................</p>
+        <p>Mã số thuế: .....................................................................................</p>
+        <p>Điện thoại: ......................................................................................</p>
+        <p>Đại diện: ........................................ Chức vụ: ................................</p>
+
+        <h3 class="party-title">BÊN B: KHÁCH HÀNG / ĐỐI TÁC</h3>
+
+        <p>
+            Tên đơn vị:
+            <strong>{{if .DoiTac}}{{.DoiTac}}{{end}}</strong>
+        </p>
+        <p>Địa chỉ: {{if .DiaChiDoiTac}}{{.DiaChiDoiTac}}{{end}}</p>
+        <p>
+            Người đại diện:
+            {{if .NguoiDaiDien}}{{.NguoiDaiDien}}{{end}}
+        </p>
+
+        <p class="agreement-intro">
+            Hai bên thống nhất ký kết hợp đồng kinh doanh với những điều khoản sau:
+        </p>
+
+        <h3>ĐIỀU 1. THÔNG TIN VÀ THỜI HẠN HỢP ĐỒNG</h3>
+
+        <p>- Loại hợp đồng: {{.LoaiHopDong}}</p>
+        <p>
+            - Tên phần mềm / sản phẩm:
+            {{if .TenPhanMem}}{{.TenPhanMem}}{{end}}
+        </p>
+        <p>
+            - Ngày bắt đầu:
+            {{if .NgayBatDau}}{{.NgayBatDau.Format "02/01/2006"}}{{end}}
+        </p>
+        <p>
+            - Ngày kết thúc:
+            {{if .NgayKetThuc}}{{.NgayKetThuc.Format "02/01/2006"}}{{else}}Không xác định{{end}}
+        </p>
+
+        <h3>ĐIỀU 2. NỘI DUNG VÀ PHẠM VI HỢP TÁC</h3>
+
+        <p>
+            Hai bên thống nhất thực hiện các công việc liên quan đến phần mềm,
+            sản phẩm hoặc dịch vụ đã thỏa thuận.
+        </p>
+
+        <p>
+            Nội dung cụ thể:
+        </p>
+        <p>{{if .NoiDung}}{{.NoiDung}}{{end}}</p>
+
+        <h3>ĐIỀU 3. GIÁ TRỊ HỢP ĐỒNG VÀ THANH TOÁN</h3>
+
+        <p>
+            1. Tổng giá trị hợp đồng:
+            <strong>{{if .GiaTri}}{{printf "%.0f" (deref .GiaTri)}}{{else}}0{{end}} VNĐ</strong>
+        </p>
+
+        <p>
+            2. Phương thức thanh toán:
+            {{if .PhuongThucThanhToan}}{{.PhuongThucThanhToan}}{{end}}
+        </p>
+
+        <p>
+            3. Hai bên có trách nhiệm thực hiện thanh toán đúng thời hạn
+            và phương thức đã thống nhất.
+        </p>
+
+        <h3>ĐIỀU 4. QUYỀN VÀ NGHĨA VỤ CỦA BÊN A</h3>
+
+        <p>1. Cung cấp phần mềm, sản phẩm hoặc dịch vụ theo nội dung hợp đồng.</p>
+        <p>2. Bảo đảm chất lượng và tiến độ thực hiện theo thỏa thuận.</p>
+        <p>3. Hỗ trợ Bên B trong quá trình triển khai và sử dụng sản phẩm, dịch vụ.</p>
+        <p>4. Yêu cầu Bên B thực hiện đầy đủ nghĩa vụ thanh toán.</p>
+
+        <h3>ĐIỀU 5. QUYỀN VÀ NGHĨA VỤ CỦA BÊN B</h3>
+
+        <p>1. Cung cấp đầy đủ thông tin cần thiết để thực hiện hợp đồng.</p>
+        <p>2. Phối hợp với Bên A trong quá trình triển khai công việc.</p>
+        <p>3. Thanh toán đầy đủ, đúng hạn theo thỏa thuận.</p>
+        <p>4. Sử dụng sản phẩm, dịch vụ đúng mục đích và phạm vi đã thống nhất.</p>
+
+        <h3>ĐIỀU 6. BẢO MẬT THÔNG TIN</h3>
+
+        <p>
+            Hai bên có trách nhiệm bảo mật thông tin, dữ liệu và tài liệu
+            được cung cấp trong quá trình thực hiện hợp đồng.
+        </p>
+
+        <p>
+            Không bên nào được tự ý tiết lộ hoặc sử dụng thông tin của bên còn lại
+            ngoài phạm vi hợp đồng, trừ trường hợp được đồng ý hoặc pháp luật
+            có quy định khác.
+        </p>
+
+        <h3>ĐIỀU 7. SỬA ĐỔI VÀ CHẤM DỨT HỢP ĐỒNG</h3>
+
+        <p>
+            Mọi sửa đổi, bổ sung hợp đồng phải được hai bên thống nhất
+            và lập thành văn bản.
+        </p>
+
+        <p>
+            Việc chấm dứt hợp đồng được thực hiện theo thỏa thuận
+            hoặc theo quy định pháp luật.
+        </p>
+
+        <h3>ĐIỀU 8. GIẢI QUYẾT TRANH CHẤP</h3>
+
+        <p>
+            Mọi tranh chấp phát sinh được ưu tiên giải quyết thông qua thương lượng.
+            Nếu không đạt được thỏa thuận, hai bên thực hiện giải quyết
+            theo quy định pháp luật hiện hành.
+        </p>
+
+        <h3>ĐIỀU 9. ĐIỀU KHOẢN THI HÀNH</h3>
+
+        <p>
+            1. Hợp đồng có hiệu lực kể từ ngày hai bên ký kết,
+            trừ khi có thỏa thuận khác.
+        </p>
+
+        <p>
+            2. Hợp đồng được lập thành 02 bản có giá trị pháp lý như nhau,
+            mỗi bên giữ 01 bản.
+        </p>
+
+        <p>
+            3. Hai bên xác nhận đã đọc, hiểu và tự nguyện thực hiện
+            các điều khoản trong hợp đồng.
+        </p>
+
+        <div class="signature-date">
+            Ngày ...... tháng ...... năm ..........
+        </div>
+
+        <div class="signature-area">
+            <div>
+                <strong>ĐẠI DIỆN BÊN A</strong>
+                <p>(Ký, ghi rõ họ tên và đóng dấu)</p>
+                <br><br><br>
+            </div>
+
+            <div>
+                <strong>ĐẠI DIỆN BÊN B</strong>
+                <p>(Ký, ghi rõ họ tên và đóng dấu)</p>
+                <br><br><br>
+                <strong>{{if .NguoiDaiDien}}{{.NguoiDaiDien}}{{end}}</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="contract-actions">
+        <a href="/hopdong">Quay lại</a>
+        <button onclick="window.print()">In hợp đồng</button>
+    </div>
+
+</div>
+
 {{else}}
 
 <div class="contract-paper">
     <h1>CHI TIẾT HỢP ĐỒNG</h1>
     <p><strong>Mã hợp đồng:</strong> {{.MaHD}}</p>
-    <p><strong>Mã nhân viên:</strong> {{.MaNV}}</p>
     <p><strong>Nhóm hợp đồng:</strong> {{.NhomHopDong}}</p>
-    <p><strong>Đối tác:</strong> {{if .DoiTac}}{{.DoiTac}}{{end}}</p>
-    <p><strong>Nội dung:</strong> {{if .NoiDung}}{{.NoiDung}}{{end}}</p>
-    <p><strong>Ngày ký:</strong> {{if .NgayKy}}{{.NgayKy.Format "02/01/2006"}}{{end}}</p>
     <a href="/hopdong">Quay lại</a>
 </div>
 

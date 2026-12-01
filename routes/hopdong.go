@@ -108,7 +108,10 @@ func DanhSachHopDong(db *sql.DB) http.HandlerFunc {
 				dich_vu_thiet_bi, chi_phi
 			FROM hopdong
 			WHERE ma_hd LIKE ?
-			AND ma_nv LIKE ?
+			AND (
+				ma_nv LIKE ?
+				OR ma_nv IS NULL
+			)
 			AND (? = '' OR nhom_hop_dong = ?)
 			AND ngay_bat_dau <= CURDATE()
 			AND (
@@ -141,11 +144,12 @@ func DanhSachHopDong(db *sql.DB) http.HandlerFunc {
 			var luongCoBan sql.NullFloat64
 			var loaiHopDong sql.NullString
 			var ghiChu sql.NullString
+			var maNV sql.NullString
 
 			err := rows.Scan(
 				&hd.ID,
 				&hd.MaHD,
-				&hd.MaNV,
+				&maNV,
 				&hd.NhomHopDong,
 				&loaiHopDong,
 				&hd.NgayBatDau,
@@ -160,6 +164,12 @@ func DanhSachHopDong(db *sql.DB) http.HandlerFunc {
 				&hd.DichVuThietBi,
 				&hd.ChiPhi,
 			)
+
+			if maNV.Valid {
+				hd.MaNV = maNV.String
+			} else {
+				hd.MaNV = ""
+			}
 
 			if err != nil {
 				http.Error(w, "Lỗi đọc dữ liệu: "+err.Error(), http.StatusInternalServerError)
@@ -317,6 +327,7 @@ func ThemHopDong(db *sql.DB) http.HandlerFunc {
 		var luongDB, phuCapDB interface{}
 		var doiTacDB, nguoiDaiDienDB, noiDungDB interface{}
 		var giaTriDB, dichVuDB, chiPhiDB interface{}
+		var diaChiDoiTacDB, tenPhanMemDB, phuongThucThanhToanDB interface{}
 
 		ngayKyDB := ngayKy
 
@@ -377,14 +388,14 @@ func ThemHopDong(db *sql.DB) http.HandlerFunc {
 			maNVTam := fmt.Sprintf("T%019d", time.Now().UnixNano())
 
 			result, err := tx.Exec(`
-    INSERT INTO nhanvien (
-        ma_nv, ho_ten, ngay_sinh, gioi_tinh,
-        so_dien_thoai, email, dia_chi, ngay_vao_lam,
-        phong_ban, chuc_vu, quoc_tich, noi_sinh,
-        cccd, ngay_cap_cccd, noi_cap_cccd,
-        dia_chi_thuong_tru, dia_chi_tam_tru
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-`,
+				INSERT INTO nhanvien (
+					ma_nv, ho_ten, ngay_sinh, gioi_tinh,
+					so_dien_thoai, email, dia_chi, ngay_vao_lam,
+					phong_ban, chuc_vu, quoc_tich, noi_sinh,
+					cccd, ngay_cap_cccd, noi_cap_cccd,
+					dia_chi_thuong_tru, dia_chi_tam_tru
+				) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			`,
 				maNVTam, hoTen, ngaySinh, gioiTinh,
 				soDienThoai, email, diaChi, ngayBatDau,
 				phongBan, chucVu, quocTich, noiSinh,
@@ -435,8 +446,23 @@ func ThemHopDong(db *sql.DB) http.HandlerFunc {
 
 			doiTacDB = nullable(r.FormValue("doi_tac"))
 			nguoiDaiDienDB = nullable(r.FormValue("nguoi_dai_dien"))
+			diaChiDoiTacDB = nullable(r.FormValue("dia_chi_doi_tac"))
+
+			loaiDB = nullable(r.FormValue("loai_hop_dong"))
+			ngayBatDauDB = nullable(r.FormValue("ngay_bat_dau"))
+			ngayKetThucDB = nullable(r.FormValue("ngay_ket_thuc"))
+
+			tenPhanMemDB = nullable(r.FormValue("ten_phan_mem"))
+			noiDungDB = nullable(r.FormValue("noi_dung"))
 			giaTriDB = nullable(r.FormValue("gia_tri"))
-			noiDungDB = nullable(r.FormValue("noi_dung_kinh_doanh"))
+			phuongThucThanhToanDB = nullable(r.FormValue("phuong_thuc_thanh_toan"))
+
+			// Hợp đồng kinh doanh không gắn với nhân viên
+			maNVDB = nil
+
+			// Không sử dụng lương và phụ cấp
+			luongDB = 0
+			phuCapDB = nil
 
 		// =================================
 		// HỢP ĐỒNG VẬN HÀNH
@@ -456,14 +482,16 @@ func ThemHopDong(db *sql.DB) http.HandlerFunc {
                 ngay_bat_dau, ngay_ket_thuc,
                 luong_co_ban, phu_cap, ghi_chu,
                 doi_tac, nguoi_dai_dien, noi_dung,
-                gia_tri, ngay_ky, dich_vu_thiet_bi, chi_phi
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                gia_tri, ngay_ky, dich_vu_thiet_bi, chi_phi,
+				dia_chi_doi_tac, ten_phan_mem, phuong_thuc_thanh_toan
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `,
 			maHD, maNVDB, nhom, loaiDB,
 			ngayBatDauDB, ngayKetThucDB,
 			luongDB, phuCapDB, nullable(ghiChu),
 			doiTacDB, nguoiDaiDienDB, noiDungDB,
 			giaTriDB, ngayKyDB, dichVuDB, chiPhiDB,
+			diaChiDoiTacDB, tenPhanMemDB, phuongThucThanhToanDB,
 		)
 
 		if err != nil {

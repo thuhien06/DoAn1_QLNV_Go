@@ -27,4 +27,8 @@ type HopDong struct {
 
 	TrangThai     string
 	TrangThaiXuLy string
+
+	DiaChiDoiTac        string
+	TenPhanMem          string
+	PhuongThucThanhToan string
 }
