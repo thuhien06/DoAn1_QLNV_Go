@@ -108,6 +108,42 @@
                 <strong>Chức vụ:</strong>
                 {{.NhanVien.ChucVu}}
             </div>
+            <div>
+                <strong>Quốc tịch:</strong>
+                {{.NhanVien.QuocTich}}
+            </div>
+
+            <div>
+                <strong>Nơi sinh:</strong>
+                {{.NhanVien.NoiSinh}}
+            </div>
+
+            <div>
+                <strong>Số CCCD:</strong>
+                {{.NhanVien.CCCD}}
+            </div>
+
+            <div>
+                <strong>Ngày cấp CCCD:</strong>
+                {{if .NhanVien.NgayCapCCCD}}
+                    {{.NhanVien.NgayCapCCCD.Format "02-01-2006"}}
+                {{end}}
+            </div>
+
+            <div>
+                <strong>Nơi cấp CCCD:</strong>
+                {{.NhanVien.NoiCapCCCD}}
+            </div>
+
+            <div>
+                <strong>Địa chỉ thường trú:</strong>
+                {{.NhanVien.DiaChiThuongTru}}
+            </div>
+
+            <div>
+                <strong>Địa chỉ tạm trú:</strong>
+                {{.NhanVien.DiaChiTamTru}}
+            </div>
 
         </div>
 

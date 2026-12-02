@@ -455,7 +455,14 @@ func ThongTinNhanVien(db *sql.DB) http.HandlerFunc {
 				COALESCE(dia_chi, ''),
 				ngay_vao_lam,
 				COALESCE(phong_ban, ''),
-				COALESCE(chuc_vu, '')
+				COALESCE(chuc_vu, ''),
+				COALESCE(quoc_tich, ''),
+				COALESCE(noi_sinh, ''),
+				COALESCE(cccd, ''),
+				ngay_cap_cccd,
+				COALESCE(noi_cap_cccd, ''),
+				COALESCE(dia_chi_thuong_tru, ''),
+				COALESCE(dia_chi_tam_tru, '')
 			FROM nhanvien
 			WHERE ma_nv = ?
 		`, maNV).Scan(
@@ -470,6 +477,13 @@ func ThongTinNhanVien(db *sql.DB) http.HandlerFunc {
 			&nv.NgayVaoLam,
 			&nv.PhongBan,
 			&nv.ChucVu,
+			&nv.QuocTich,
+			&nv.NoiSinh,
+			&nv.CCCD,
+			&nv.NgayCapCCCD,
+			&nv.NoiCapCCCD,
+			&nv.DiaChiThuongTru,
+			&nv.DiaChiTamTru,
 		)
 
 		// Không tìm thấy nhân viên
