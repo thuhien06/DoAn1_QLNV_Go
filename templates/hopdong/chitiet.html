@@ -428,13 +428,157 @@
 
 </div>
 
-{{else}}
+{{else if eq .NhomHopDong "van_hanh"}}
 
 <div class="contract-paper">
-    <h1>CHI TIẾT HỢP ĐỒNG</h1>
-    <p><strong>Mã hợp đồng:</strong> {{.MaHD}}</p>
-    <p><strong>Nhóm hợp đồng:</strong> {{.NhomHopDong}}</p>
-    <a href="/hopdong">Quay lại</a>
+
+    <header class="contract-header">
+        <h3>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</h3>
+        <h4>Độc lập - Tự do - Hạnh phúc</h4>
+        <p>-------------------------</p>
+
+        <h1>HỢP ĐỒNG VẬN HÀNH</h1>
+        <h3>({{.LoaiHopDong}})</h3>
+        <p>Số: {{.MaHD}}</p>
+    </header>
+
+    <div class="contract-content">
+
+        <p><i>Căn cứ Bộ luật Dân sự hiện hành;</i></p>
+        <p><i>Căn cứ nhu cầu và sự thỏa thuận của hai bên;</i></p>
+
+        <h3 class="party-title">BÊN A: ĐẠI DIỆN CÔNG TY</h3>
+
+        <p>Công ty: ........................................................................................</p>
+        <p>Địa chỉ: ..........................................................................................</p>
+        <p>Mã số thuế: .....................................................................................</p>
+        <p>Đại diện: ........................................ Chức vụ: ................................</p>
+
+        <h3 class="party-title">BÊN B: ĐỐI TÁC / ĐƠN VỊ CUNG CẤP</h3>
+
+        <p>
+            Tên đơn vị:
+            <strong>{{.DoiTac}}</strong>
+        </p>
+
+        <p>Địa chỉ: {{.DiaChiDoiTac}}</p>
+
+        <p>
+            Người đại diện:
+            {{.NguoiDaiDien}}
+        </p>
+
+        <p class="agreement-intro">
+            Hai bên thống nhất ký kết hợp đồng vận hành với những điều khoản sau:
+        </p>
+
+        <h3>ĐIỀU 1. THÔNG TIN VÀ THỜI HẠN HỢP ĐỒNG</h3>
+
+        <p>- Loại hợp đồng: {{.LoaiHopDong}}</p>
+
+        <p>
+            - Ngày bắt đầu:
+            {{if .NgayBatDau}}{{.NgayBatDau.Format "02/01/2006"}}{{end}}
+        </p>
+
+        <p>
+            - Ngày kết thúc:
+            {{if .NgayKetThuc}}{{.NgayKetThuc.Format "02/01/2006"}}{{else}}Không xác định{{end}}
+        </p>
+
+        <h3>ĐIỀU 2. NỘI DUNG VÀ PHẠM VI THỰC HIỆN</h3>
+
+        <p>
+            Hai bên thống nhất thực hiện công việc theo loại hợp đồng
+            và nội dung đã thỏa thuận.
+        </p>
+
+        <p><strong>Nội dung cụ thể:</strong></p>
+        <p>{{.NoiDung}}</p>
+
+        <h3>ĐIỀU 3. GIÁ TRỊ HỢP ĐỒNG VÀ THANH TOÁN</h3>
+
+        <p>
+            1. Tổng giá trị hợp đồng:
+            <strong>
+                {{if .GiaTri}}{{printf "%.0f" (deref .GiaTri)}}{{else}}0{{end}} VNĐ
+            </strong>
+        </p>
+
+        <p>
+            2. Phương thức thanh toán:
+            {{.PhuongThucThanhToan}}
+        </p>
+
+        <p>
+            3. Hai bên có trách nhiệm thực hiện thanh toán
+            theo đúng phương thức đã thống nhất.
+        </p>
+
+        <h3>ĐIỀU 4. QUYỀN VÀ NGHĨA VỤ CỦA BÊN A</h3>
+
+        <p>1. Cung cấp đầy đủ thông tin cần thiết để thực hiện hợp đồng.</p>
+        <p>2. Phối hợp với Bên B trong quá trình thực hiện công việc.</p>
+        <p>3. Thanh toán đầy đủ theo thỏa thuận của hợp đồng.</p>
+
+        <h3>ĐIỀU 5. QUYỀN VÀ NGHĨA VỤ CỦA BÊN B</h3>
+
+        <p>1. Thực hiện đầy đủ công việc theo nội dung hợp đồng.</p>
+        <p>2. Bảo đảm chất lượng và tiến độ theo thỏa thuận.</p>
+        <p>3. Chịu trách nhiệm về công việc và dịch vụ đã cung cấp.</p>
+
+        <h3>ĐIỀU 6. SỬA ĐỔI VÀ CHẤM DỨT HỢP ĐỒNG</h3>
+
+        <p>
+            Mọi sửa đổi, bổ sung hợp đồng phải được hai bên thống nhất
+            và lập thành văn bản.
+        </p>
+
+        <h3>ĐIỀU 7. GIẢI QUYẾT TRANH CHẤP</h3>
+
+        <p>
+            Mọi tranh chấp phát sinh được ưu tiên giải quyết thông qua
+            thương lượng. Nếu không đạt được thỏa thuận, hai bên thực hiện
+            theo quy định pháp luật hiện hành.
+        </p>
+
+        <h3>ĐIỀU 8. ĐIỀU KHOẢN THI HÀNH</h3>
+
+        <p>1. Hai bên có trách nhiệm thực hiện đầy đủ các điều khoản đã thỏa thuận.</p>
+        <p>2. Hợp đồng được lập thành 02 bản có giá trị như nhau, mỗi bên giữ 01 bản.</p>
+        <p>3. Hợp đồng có hiệu lực theo thỏa thuận của hai bên.</p>
+
+        {{if .GhiChu}}
+        <h3>GHI CHÚ</h3>
+        <p>{{.GhiChu}}</p>
+        {{end}}
+
+        <div class="signature-date">
+            Ngày ...... tháng ...... năm ..........
+        </div>
+
+        <div class="signature-area">
+            <div>
+                <strong>ĐẠI DIỆN BÊN A</strong>
+                <p>(Ký, ghi rõ họ tên và đóng dấu)</p>
+                <br><br><br>
+            </div>
+
+            <div>
+                <strong>ĐẠI DIỆN BÊN B</strong>
+                <p>(Ký, ghi rõ họ tên và đóng dấu)</p>
+                <br><br><br>
+                <strong>{{.NguoiDaiDien}}</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="contract-actions">
+        <a href="/hopdong">Quay lại</a>
+        <button onclick="window.print()">In hợp đồng</button>
+    </div>
+
 </div>
 
 {{end}}

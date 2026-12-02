@@ -469,10 +469,32 @@ func ThemHopDong(db *sql.DB) http.HandlerFunc {
 		// =================================
 		case "van_hanh":
 
-			doiTacDB = nullable(r.FormValue("doi_tac_van_hanh"))
-			dichVuDB = nullable(r.FormValue("dich_vu_thiet_bi"))
-			chiPhiDB = nullable(r.FormValue("chi_phi"))
-			noiDungDB = nullable(r.FormValue("noi_dung_van_hanh"))
+			// Thông tin bên B
+			doiTacDB = nullable(r.FormValue("doi_tac"))
+			nguoiDaiDienDB = nullable(r.FormValue("nguoi_dai_dien"))
+			diaChiDoiTacDB = nullable(r.FormValue("dia_chi_doi_tac"))
+
+			// Thông tin hợp đồng
+			loaiDB = nullable(r.FormValue("loai_hop_dong"))
+			ngayBatDauDB = nullable(r.FormValue("ngay_bat_dau"))
+			ngayKetThucDB = nullable(r.FormValue("ngay_ket_thuc"))
+			noiDungDB = nullable(r.FormValue("noi_dung"))
+
+			// Giá trị và thanh toán
+			giaTriDB = nullable(r.FormValue("gia_tri"))
+			phuongThucThanhToanDB = nullable(r.FormValue("phuong_thuc_thanh_toan"))
+
+			// Hợp đồng vận hành không gắn với nhân viên
+			maNVDB = nil
+
+			// Không sử dụng lương và phụ cấp
+			luongDB = 0
+			phuCapDB = nil
+
+			// Không sử dụng các trường riêng của nhóm khác
+			tenPhanMemDB = nil
+			dichVuDB = nil
+			chiPhiDB = nil
 		}
 
 		// Tạo hợp đồng
@@ -519,19 +541,23 @@ func SuaHopDong(db *sql.DB) http.HandlerFunc {
 
 			var nhomHopDong, loaiHopDong, ghiChu sql.NullString
 			var luongCoBan sql.NullFloat64
+			var maNV sql.NullString
+			var diaChiDoiTac, tenPhanMem, phuongThucThanhToan sql.NullString
 
 			err := db.QueryRow(`
 				SELECT id, ma_hd, ma_nv, nhom_hop_dong,
-				       loai_hop_dong, ngay_bat_dau, ngay_ket_thuc,
-				       luong_co_ban, ghi_chu, doi_tac,
-				       nguoi_dai_dien, noi_dung, gia_tri,
-				       ngay_ky, dich_vu_thiet_bi, chi_phi
+					loai_hop_dong, ngay_bat_dau, ngay_ket_thuc,
+					luong_co_ban, ghi_chu, doi_tac,
+					nguoi_dai_dien, noi_dung, gia_tri,
+					ngay_ky, dich_vu_thiet_bi, chi_phi,
+					dia_chi_doi_tac, ten_phan_mem,
+					phuong_thuc_thanh_toan
 				FROM hopdong
 				WHERE id = ?
 			`, id).Scan(
 				&hd.ID,
 				&hd.MaHD,
-				&hd.MaNV,
+				&maNV,
 				&nhomHopDong,
 				&loaiHopDong,
 				&hd.NgayBatDau,
@@ -545,6 +571,9 @@ func SuaHopDong(db *sql.DB) http.HandlerFunc {
 				&hd.NgayKy,
 				&hd.DichVuThietBi,
 				&hd.ChiPhi,
+				&diaChiDoiTac,
+				&tenPhanMem,
+				&phuongThucThanhToan,
 			)
 
 			if err != nil {
@@ -552,9 +581,18 @@ func SuaHopDong(db *sql.DB) http.HandlerFunc {
 				return
 			}
 
+			if maNV.Valid {
+				hd.MaNV = maNV.String
+			} else {
+				hd.MaNV = ""
+			}
+
 			hd.NhomHopDong = nhomHopDong.String
 			hd.LoaiHopDong = loaiHopDong.String
 			hd.GhiChu = ghiChu.String
+			hd.DiaChiDoiTac = diaChiDoiTac.String
+			hd.TenPhanMem = tenPhanMem.String
+			hd.PhuongThucThanhToan = phuongThucThanhToan.String
 
 			if luongCoBan.Valid {
 				hd.LuongCoBan = luongCoBan.Float64
@@ -602,6 +640,9 @@ func SuaHopDong(db *sql.DB) http.HandlerFunc {
 		ngayKy := r.FormValue("ngay_ky")
 		dichVuThietBi := r.FormValue("dich_vu_thiet_bi")
 		chiPhi := r.FormValue("chi_phi")
+		diaChiDoiTac := r.FormValue("dia_chi_doi_tac")
+		tenPhanMem := r.FormValue("ten_phan_mem")
+		phuongThucThanhToan := r.FormValue("phuong_thuc_thanh_toan")
 
 		if nhom != "lao_dong" &&
 			nhom != "kinh_doanh" &&
@@ -612,14 +653,20 @@ func SuaHopDong(db *sql.DB) http.HandlerFunc {
 
 		if nhom == "lao_dong" {
 			doiTac, nguoiDaiDien, noiDung = "", "", ""
-			giaTri, ngayKy, dichVuThietBi, chiPhi = "", "", "", ""
+			giaTri, ngayKy = "", ""
+			dichVuThietBi, chiPhi = "", ""
+			diaChiDoiTac, tenPhanMem, phuongThucThanhToan = "", "", ""
+
+		} else if nhom == "kinh_doanh" {
+			maNV = ""
+			loai = loai
+			luongCoBan = "0"
+			dichVuThietBi, chiPhi = "", ""
+
 		} else {
-			loai, luongCoBan = "", ""
-			if nhom == "kinh_doanh" {
-				dichVuThietBi, chiPhi = "", ""
-			} else {
-				nguoiDaiDien, giaTri = "", ""
-			}
+			loai, luongCoBan = "", "0"
+			nguoiDaiDien, giaTri = "", ""
+			diaChiDoiTac, tenPhanMem, phuongThucThanhToan = "", "", ""
 		}
 
 		nullable := func(s string) interface{} {
@@ -632,29 +679,32 @@ func SuaHopDong(db *sql.DB) http.HandlerFunc {
 		_, err := db.Exec(`
 			UPDATE hopdong
 			SET ma_hd = ?,
-			    ma_nv = ?,
-			    nhom_hop_dong = ?,
-			    loai_hop_dong = ?,
-			    ngay_bat_dau = ?,
-			    ngay_ket_thuc = ?,
-			    luong_co_ban = ?,
-			    ghi_chu = ?,
-			    doi_tac = ?,
-			    nguoi_dai_dien = ?,
-			    noi_dung = ?,
-			    gia_tri = ?,
-			    ngay_ky = ?,
-			    dich_vu_thiet_bi = ?,
-			    chi_phi = ?
+				ma_nv = ?,
+				nhom_hop_dong = ?,
+				loai_hop_dong = ?,
+				ngay_bat_dau = ?,
+				ngay_ket_thuc = ?,
+				luong_co_ban = ?,
+				ghi_chu = ?,
+				doi_tac = ?,
+				nguoi_dai_dien = ?,
+				noi_dung = ?,
+				gia_tri = ?,
+				ngay_ky = ?,
+				dich_vu_thiet_bi = ?,
+				chi_phi = ?,
+				dia_chi_doi_tac = ?,
+				ten_phan_mem = ?,
+				phuong_thuc_thanh_toan = ?
 			WHERE id = ?
 		`,
 			maHD,
-			maNV,
+			nullable(maNV),
 			nhom,
 			nullable(loai),
 			nullable(ngayBatDau),
 			nullable(ngayKetThuc),
-			nullable(luongCoBan),
+			luongCoBan,
 			ghiChu,
 			nullable(doiTac),
 			nullable(nguoiDaiDien),
@@ -663,9 +713,11 @@ func SuaHopDong(db *sql.DB) http.HandlerFunc {
 			nullable(ngayKy),
 			nullable(dichVuThietBi),
 			nullable(chiPhi),
+			nullable(diaChiDoiTac),
+			nullable(tenPhanMem),
+			nullable(phuongThucThanhToan),
 			id,
 		)
-
 		if err != nil {
 			http.Error(w, "Lỗi sửa hợp đồng: "+err.Error(), http.StatusInternalServerError)
 			return
@@ -730,7 +782,8 @@ func ChiTietHopDong(db *sql.DB) http.HandlerFunc {
 				       loai_hop_dong, ngay_bat_dau, ngay_ket_thuc,
 				       luong_co_ban, phu_cap, ghi_chu,
 				       doi_tac, nguoi_dai_dien, noi_dung,
-				       gia_tri, ngay_ky, dich_vu_thiet_bi, chi_phi
+				       gia_tri, ngay_ky, dich_vu_thiet_bi, chi_phi,
+					    dia_chi_doi_tac, ten_phan_mem, phuong_thuc_thanh_toan
 				FROM hopdong
 				WHERE id = ?
 			`
@@ -747,7 +800,8 @@ func ChiTietHopDong(db *sql.DB) http.HandlerFunc {
 				       loai_hop_dong, ngay_bat_dau, ngay_ket_thuc,
 				       luong_co_ban, phu_cap, ghi_chu,
 				       doi_tac, nguoi_dai_dien, noi_dung,
-				       gia_tri, ngay_ky, dich_vu_thiet_bi, chi_phi
+				       gia_tri, ngay_ky, dich_vu_thiet_bi, chi_phi,
+					    dia_chi_doi_tac, ten_phan_mem, phuong_thuc_thanh_toan
 				FROM hopdong
 				WHERE id = ? AND ma_nv = ?
 			`
@@ -763,6 +817,7 @@ func ChiTietHopDong(db *sql.DB) http.HandlerFunc {
 		var maNVDB, nhomHopDong, loaiHopDong sql.NullString
 		var ghiChu, doiTac, nguoiDaiDien sql.NullString
 		var noiDung, dichVu sql.NullString
+		var diaChiDoiTac, tenPhanMem, phuongThucThanhToan sql.NullString
 		var ngayBatDau, ngayKetThuc, ngayKy sql.NullTime
 		var luong, phuCap, giaTri, chiPhi sql.NullFloat64
 
@@ -784,6 +839,9 @@ func ChiTietHopDong(db *sql.DB) http.HandlerFunc {
 			&ngayKy,
 			&dichVu,
 			&chiPhi,
+			&diaChiDoiTac,
+			&tenPhanMem,
+			&phuongThucThanhToan,
 		)
 
 		if err != nil {
@@ -837,6 +895,17 @@ func ChiTietHopDong(db *sql.DB) http.HandlerFunc {
 		}
 		if chiPhi.Valid {
 			hd.ChiPhi = &chiPhi.Float64
+		}
+		if diaChiDoiTac.Valid {
+			hd.DiaChiDoiTac = diaChiDoiTac.String
+		}
+
+		if tenPhanMem.Valid {
+			hd.TenPhanMem = tenPhanMem.String
+		}
+
+		if phuongThucThanhToan.Valid {
+			hd.PhuongThucThanhToan = phuongThucThanhToan.String
 		}
 
 		// Dữ liệu truyền sang template

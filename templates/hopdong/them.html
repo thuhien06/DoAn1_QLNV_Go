@@ -283,29 +283,89 @@
 
         <!-- HỢP ĐỒNG VẬN HÀNH -->
         <div id="formVanHanh" style="display:none;">
+
+            <!-- BÊN A -->
             <div class="contract-form-section">
-                <h2>Thông tin nhà cung cấp và dịch vụ</h2>
+                <h2>Bên A - Đại diện công ty</h2>
+
+                <p>Thông tin doanh nghiệp được hệ thống tự động cung cấp.</p>
+
+                <div class="company-info">
+                    <p><strong>Tên doanh nghiệp:</strong> Chưa cấu hình</p>
+                    <p><strong>Địa chỉ:</strong> Chưa cấu hình</p>
+                    <p><strong>Người đại diện:</strong> Chưa cấu hình</p>
+                    <p><strong>Chức vụ:</strong> Chưa cấu hình</p>
+                </div>
+            </div>
+
+            <!-- BÊN B -->
+            <div class="contract-form-section">
+                <h2>Bên B - Đối tác / Đơn vị cung cấp</h2>
 
                 <div class="form-group">
-                    <label>Nhà cung cấp/đối tác:</label>
-                    <input type="text" name="doi_tac_van_hanh">
+                    <label>Tên đối tác:</label>
+                    <input type="text" name="doi_tac">
                 </div>
 
                 <div class="form-group">
-                    <label>Dịch vụ hoặc thiết bị:</label>
-                    <input type="text" name="dich_vu_thiet_bi">
+                    <label>Người đại diện:</label>
+                    <input type="text" name="nguoi_dai_dien">
                 </div>
 
                 <div class="form-group">
-                    <label>Chi phí:</label>
-                    <input type="number" name="chi_phi" min="0" step="0.01">
+                    <label>Địa chỉ:</label>
+                    <textarea name="dia_chi_doi_tac" rows="2"></textarea>
+                </div>
+            </div>
+
+            <!-- ĐIỀU 1 -->
+            <div class="contract-form-section">
+                <h2>Điều 1 - Nội dung hợp đồng</h2>
+
+                <div class="form-group">
+                    <label>Loại hợp đồng:</label>
+                    <select name="loai_hop_dong">
+                        <option value="">-- Chọn loại hợp đồng --</option>
+                        <option value="Hợp đồng dịch vụ">Hợp đồng dịch vụ</option>
+                        <option value="Hợp đồng cơ sở vật chất">Hợp đồng cơ sở vật chất</option>
+                        <option value="Hợp đồng truyền thông">Hợp đồng truyền thông</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Ngày bắt đầu:</label>
+                    <input type="date" name="ngay_bat_dau">
+                </div>
+
+                <div class="form-group">
+                    <label>Ngày kết thúc:</label>
+                    <input type="date" name="ngay_ket_thuc">
                 </div>
 
                 <div class="form-group">
                     <label>Nội dung hợp đồng:</label>
-                    <textarea name="noi_dung_van_hanh" rows="3"></textarea>
+                    <textarea name="noi_dung" rows="4"
+                        placeholder="Ghi rõ dịch vụ, hạng mục cơ sở vật chất, hoạt động truyền thông và trách nhiệm của các bên..."></textarea>
                 </div>
             </div>
+
+            <!-- ĐIỀU 2 -->
+            <div class="contract-form-section">
+                <h2>Điều 2 - Giá trị và phương thức thanh toán</h2>
+
+                <div class="form-group">
+                    <label>Giá trị hợp đồng (VNĐ):</label>
+                    <input type="number" name="gia_tri" min="0" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label>Phương thức thanh toán:</label>
+                    <textarea name="phuong_thuc_thanh_toan" rows="3"
+                        placeholder="Ví dụ: Chuyển khoản, thanh toán theo đợt..."></textarea>
+                </div>
+            </div>
+
+
         </div>
 
         <!-- GHI CHÚ -->

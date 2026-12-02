@@ -19,8 +19,6 @@
             class="contract-form"
         >
         
-            <input type="hidden" name="ma_hd" value="{{.MaHD}}">
-
             <div class="form-group">
                 <label>Mã hợp đồng:</label>
                 <input
@@ -31,13 +29,13 @@
                 >
             </div>
 
-            <div class="form-group">
+            <div class="form-group" id="nhanVienPhuTrach">
                 <label>Mã nhân viên phụ trách:</label>
                 <input
                     type="text"
                     name="ma_nv"
                     value="{{.MaNV}}"
-                    required
+                    id="ma_nv"
                 >
             </div>
 
@@ -115,51 +113,89 @@
                 <h3>Thông tin hợp đồng kinh doanh</h3>
 
                 <div class="form-group">
-                    <label>Đối tác:</label>
+                    <label>Loại hợp đồng:</label>
+                    <select name="loai_hop_dong">
+                        <option value="Hợp đồng phát triển phần mềm"
+                            {{if eq .LoaiHopDong "Hợp đồng phát triển phần mềm"}}selected{{end}}>
+                            Hợp đồng phát triển phần mềm
+                        </option>
+                        <option value="Hợp đồng bảo trì phần mềm"
+                            {{if eq .LoaiHopDong "Hợp đồng bảo trì phần mềm"}}selected{{end}}>
+                            Hợp đồng bảo trì phần mềm
+                        </option>
+                        <option value="Hợp đồng hợp tác kinh doanh"
+                            {{if eq .LoaiHopDong "Hợp đồng hợp tác kinh doanh"}}selected{{end}}>
+                            Hợp đồng hợp tác kinh doanh
+                        </option>
+                    </select>
+                </div>
 
-                    <input
-                        type="text"
-                        name="doi_tac"
-                        value="{{if .DoiTac}}{{.DoiTac}}{{end}}"
-                    >
+                <h4>Thông tin bên B</h4>
+
+                <div class="form-group">
+                    <label>Tên đối tác/Khách hàng:</label>
+                    <input type="text" name="doi_tac"
+                        value="{{if .DoiTac}}{{.DoiTac}}{{end}}">
                 </div>
 
                 <div class="form-group">
                     <label>Người đại diện:</label>
-
-                    <input
-                        type="text"
-                        name="nguoi_dai_dien"
-                        value="{{if .NguoiDaiDien}}{{.NguoiDaiDien}}{{end}}"
-                    >
+                    <input type="text" name="nguoi_dai_dien"
+                        value="{{if .NguoiDaiDien}}{{.NguoiDaiDien}}{{end}}">
                 </div>
 
                 <div class="form-group">
-                    <label>Nội dung hợp đồng:</label>
+                    <label>Địa chỉ:</label>
+                    <input type="text" name="dia_chi_doi_tac"
+                        value="{{.DiaChiDoiTac}}">
+                </div>
 
+                <h4>Điều 1. Thông tin hợp đồng</h4>
+
+                <div class="form-group">
+                    <label>Tên phần mềm:</label>
+                    <input type="text" name="ten_phan_mem"
+                        value="{{.TenPhanMem}}">
+                </div>
+
+                <div class="form-group">
+                    <label>Ngày bắt đầu:</label>
+                    <input type="date" name="ngay_bat_dau"
+                        value="{{if .NgayBatDau}}{{.NgayBatDau.Format "2006-01-02"}}{{end}}">
+                </div>
+
+                <div class="form-group">
+                    <label>Ngày kết thúc:</label>
+                    <input type="date" name="ngay_ket_thuc"
+                        value="{{if .NgayKetThuc}}{{.NgayKetThuc.Format "2006-01-02"}}{{end}}">
+                </div>
+
+                <h4>Điều 2. Nội dung hợp đồng</h4>
+
+                <div class="form-group">
+                    <label>Nội dung:</label>
                     <textarea name="noi_dung">{{if .NoiDung}}{{.NoiDung}}{{end}}</textarea>
                 </div>
 
+                <h4>Điều 3. Giá trị và thanh toán</h4>
+
                 <div class="form-group">
                     <label>Giá trị hợp đồng:</label>
+                    <input type="number" name="gia_tri"
+                        min="0" step="0.01"
+                        value="{{if .GiaTri}}{{printf "%.0f" (deref .GiaTri)}}{{end}}">
+                </div>
 
-                    <input
-                        type="number"
-                        name="gia_tri"
-                        min="0"
-                        step="0.01"
-                        value="{{if .GiaTri}}{{printf "%.0f" (deref .GiaTri)}}{{end}}"
-                    >
+                <div class="form-group">
+                    <label>Phương thức thanh toán:</label>
+                    <input type="text" name="phuong_thuc_thanh_toan"
+                        value="{{.PhuongThucThanhToan}}">
                 </div>
 
                 <div class="form-group">
                     <label>Ngày ký:</label>
-
-                    <input
-                        type="date"
-                        name="ngay_ky"
-                        value="{{if .NgayKy}}{{.NgayKy.Format "2006-01-02"}}{{end}}"
-                    >
+                    <input type="date" name="ngay_ky"
+                        value="{{if .NgayKy}}{{.NgayKy.Format "2006-01-02"}}{{end}}">
                 </div>
 
             </div>
@@ -270,9 +306,7 @@
 
     <script>
         function hienThiForm() {
-
-            const nhom =
-                document.getElementById("nhom_hop_dong").value;
+            const nhom = document.getElementById("nhom_hop_dong").value;
 
             document.getElementById("formLaoDong").style.display =
                 nhom === "lao_dong" ? "block" : "none";
@@ -283,26 +317,24 @@
             document.getElementById("formVanHanh").style.display =
                 nhom === "van_hanh" ? "block" : "none";
 
-
             document.querySelectorAll(
                 "#formLaoDong input, #formLaoDong select, #formLaoDong textarea"
-            ).forEach(el =>
-                el.disabled = nhom !== "lao_dong"
-            );
-
+            ).forEach(el => el.disabled = nhom !== "lao_dong");
 
             document.querySelectorAll(
                 "#formKinhDoanh input, #formKinhDoanh select, #formKinhDoanh textarea"
-            ).forEach(el =>
-                el.disabled = nhom !== "kinh_doanh"
-            );
-
+            ).forEach(el => el.disabled = nhom !== "kinh_doanh");
 
             document.querySelectorAll(
                 "#formVanHanh input, #formVanHanh select, #formVanHanh textarea"
-            ).forEach(el =>
-                el.disabled = nhom !== "van_hanh"
-            );
+            ).forEach(el => el.disabled = nhom !== "van_hanh");
+
+            document.getElementById("nhanVienPhuTrach").style.display =
+                nhom === "lao_dong" ? "block" : "none";
+
+            const maNV = document.getElementById("ma_nv");
+            maNV.required = nhom === "lao_dong";
+            maNV.disabled = nhom !== "lao_dong";
         }
 
         hienThiForm();
