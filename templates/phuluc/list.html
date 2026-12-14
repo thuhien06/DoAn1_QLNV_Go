@@ -5,43 +5,51 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Danh sách phụ lục hợp đồng</title>
-    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/hopdong.css">
 </head>
 
 <body>
 
-    <div class="employee-page">
+    <div class="contract-page">
 
+        <!-- TIÊU ĐỀ -->
         <h1 class="page-title">DANH SÁCH PHỤ LỤC HỢP ĐỒNG</h1>
 
-        <!-- TÌM KIẾM + LỌC -->
-        <div class="employee-toolbar">
+        <!-- BỘ LỌC -->
+        <div class="contract-filter">
 
-            <form action="/phuluc" method="GET" class="employee-search">
+            <form action="/phuluc" method="GET">
 
+                <label for="ma_phu_luc">Mã phụ lục:</label>
                 <input
                     type="text"
+                    id="ma_phu_luc"
                     name="ma_phu_luc"
-                    placeholder="Mã phụ lục"
+                    placeholder="Nhập mã phụ lục"
                     value="{{.MaPhuLuc}}"
                 >
 
+                <label for="ma_hd">Mã hợp đồng gốc:</label>
                 <input
                     type="text"
+                    id="ma_hd"
                     name="ma_hd"
-                    placeholder="Mã hợp đồng gốc"
+                    placeholder="Nhập mã hợp đồng"
                     value="{{.MaHD}}"
                 >
 
+                <label for="ma_nv">Mã nhân viên:</label>
                 <input
                     type="text"
+                    id="ma_nv"
                     name="ma_nv"
-                    placeholder="Mã nhân viên"
+                    placeholder="Nhập mã nhân viên"
                     value="{{.MaNV}}"
                 >
 
-                <select name="nhom_hop_dong">
-                    <option value="">Tất cả nhóm hợp đồng</option>
+                <label for="nhom_hop_dong">Nhóm hợp đồng:</label>
+                <select id="nhom_hop_dong" name="nhom_hop_dong">
+                    <option value="">Tất cả nhóm</option>
 
                     <option value="lao_dong"
                         {{if eq .NhomHopDong "lao_dong"}}selected{{end}}>
@@ -59,34 +67,33 @@
                     </option>
                 </select>
 
+                <label for="noi_dung_dieu_chinh">Nội dung điều chỉnh:</label>
                 <input
                     type="text"
+                    id="noi_dung_dieu_chinh"
                     name="noi_dung_dieu_chinh"
-                    placeholder="Nội dung điều chỉnh"
+                    placeholder="Nhập nội dung điều chỉnh"
                     value="{{.NoiDung}}"
                 >
 
                 <button type="submit">Tìm kiếm</button>
-                <a href="/phuluc">Xem tất cả</a>
+
+                <a href="/phuluc">Xóa bộ lọc</a>
 
             </form>
 
         </div>
 
-        <!-- THÊM PHỤ LỤC + THỐNG KÊ -->
-        <div class="employee-actions">
+        <!-- NÚT THÊM + TỔNG SỐ + ĐIỀU HƯỚNG -->
+        <div class="contract-actions">
 
-            <div class="employee-left">
+            <a href="/phuluc/them" class="btn-add">
+                + Thêm phụ lục
+            </a>
 
-                <a href="/phuluc/them" class="btn-add">
-                    + Thêm phụ lục
-                </a>
-
-                <div class="employee-count">
-                    Tổng số phụ lục:
-                    <strong>{{.TongSo}}</strong>
-                </div>
-
+            <div class="contract-count">
+                Tổng số phụ lục:
+                <strong>{{.TongSo}}</strong>
             </div>
 
             <div class="nut-dieu-huong">
@@ -97,7 +104,7 @@
         </div>
 
         <!-- BẢNG DANH SÁCH -->
-        <div class="employee-table-wrapper">
+        <div class="contract-table-wrapper">
 
             <table border="1">
 
@@ -137,6 +144,7 @@
                         </td>
 
                         <td>{{.NoiDungDieuChinh}}</td>
+
                         <td>{{.NgayTao}}</td>
 
                         <td>
@@ -158,9 +166,7 @@
 
                                 <input type="hidden" name="id" value="{{.ID}}">
 
-                                <button type="submit">
-                                    Xóa
-                                </button>
+                                <button type="submit">Xóa</button>
 
                             </form>
                         </td>

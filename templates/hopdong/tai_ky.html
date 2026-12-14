@@ -16,12 +16,19 @@
     </div>
 
     <form action="/hopdong/tai-ky?id={{.HopDong.ID}}"
-          method="POST" class="contract-form">
+        method="POST" class="contract-form">
 
-          <input type="hidden" name="trang_nguon" value="{{.TrangNguon}}">
+        <input type="hidden" name="trang_nguon" value="{{.TrangNguon}}">
 
         <div class="contract-form-section">
             <h2>Thông tin chung</h2>
+
+            <div class="form-group">
+                <label>Nhóm hợp đồng:</label>
+                <input type="text"
+                    value="{{if eq .HopDong.NhomHopDong "lao_dong"}}Hợp đồng lao động{{else if eq .HopDong.NhomHopDong "kinh_doanh"}}Hợp đồng kinh doanh{{else}}Hợp đồng vận hành{{end}}"
+                    disabled>
+            </div>
 
             <div class="form-group">
                 <label>Mã hợp đồng cũ:</label>
@@ -31,57 +38,88 @@
             <div class="form-group">
                 <label>Mã hợp đồng mới:</label>
                 <input type="text"
-                       value="Mã hợp đồng sẽ được tự động tạo khi lưu"
-                       disabled>
+                    value="Mã hợp đồng sẽ được tự động tạo khi lưu"
+                    disabled>
             </div>
 
+            {{if eq .HopDong.NhomHopDong "lao_dong"}}
             <div class="form-group">
                 <label>Mã nhân viên:</label>
                 <input type="text" value="{{.HopDong.MaNV}}" disabled>
             </div>
+            {{end}}
 
             <div class="form-group">
                 <label>Ngày ký hợp đồng mới:</label>
                 <input type="date" name="ngay_ky"
-                       value="{{.NgayKy}}" required>
+                    value="{{.NgayKy}}" required>
             </div>
+
+            <!-- THÔNG TIN BÊN A -->
+            <div class="contract-form-section">
+                <h2>Thông tin Bên A - Bên sử dụng dịch vụ</h2>
+
+                <div class="form-group">
+                    <label>Tên công ty:</label>
+                    <input type="text" value="Công ty TNHH ABC" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Mã số thuế:</label>
+                    <input type="text" value="001320062206" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Địa chỉ trụ sở:</label>
+                    <input type="text" value="Thường Tín - Hà Nội" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Số điện thoại:</label>
+                    <input type="text" value="0987613452" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Người đại diện:</label>
+                    <input type="text" value="Đặng Thị Hương" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Chức vụ:</label>
+                    <input type="text" value="Giám đốc" readonly>
+                </div>
+            </div>
+
         </div>
+
+        <!-- HỢP ĐỒNG LAO ĐỘNG -->
+        {{if eq .HopDong.NhomHopDong "lao_dong"}}
 
         <div class="contract-form-section">
             <h2>Điều 1 - Công việc và thời hạn hợp đồng</h2>
 
             <div class="form-group">
                 <label>Loại hợp đồng:</label>
-                <select name="loai_hop_dong" id="loai_hop_dong"
-                        onchange="xuLyLoaiHopDong()" required>
+                <select name="loai_hop_dong" id="loai_hop_dong" required>
                     <option value="">-- Chọn loại hợp đồng --</option>
-                    <option value="Thử việc"
-                        {{if eq .HopDong.LoaiHopDong "Thử việc"}}selected{{end}}>
-                        Thử việc
-                    </option>
-                    <option value="Xác định thời hạn"
-                        {{if eq .HopDong.LoaiHopDong "Xác định thời hạn"}}selected{{end}}>
-                        Xác định thời hạn
-                    </option>
-                    <option value="Không xác định thời hạn"
-                        {{if eq .HopDong.LoaiHopDong "Không xác định thời hạn"}}selected{{end}}>
-                        Không xác định thời hạn
-                    </option>
+                    <option value="Thử việc" {{if eq .HopDong.LoaiHopDong "Thử việc"}}selected{{end}}>Thử việc</option>
+                    <option value="Xác định thời hạn" {{if eq .HopDong.LoaiHopDong "Xác định thời hạn"}}selected{{end}}>Xác định thời hạn</option>
+                    <option value="Không xác định thời hạn" {{if eq .HopDong.LoaiHopDong "Không xác định thời hạn"}}selected{{end}}>Không xác định thời hạn</option>
                 </select>
             </div>
 
             <div class="form-group">
                 <label>Ngày bắt đầu:</label>
                 <input type="date" name="ngay_bat_dau"
-                       value="{{if .HopDong.NgayBatDau}}{{.HopDong.NgayBatDau.Format "2006-01-02"}}{{end}}"
-                       required>
+                    value="{{if .HopDong.NgayBatDau}}{{.HopDong.NgayBatDau.Format "2006-01-02"}}{{end}}"
+                    required>
             </div>
 
             <div class="form-group" id="nhomNgayKetThuc">
                 <label>Ngày kết thúc:</label>
                 <input type="date" name="ngay_ket_thuc"
-                       id="ngay_ket_thuc"
-                       value="{{if .HopDong.NgayKetThuc}}{{.HopDong.NgayKetThuc.Format "2006-01-02"}}{{end}}">
+                    id="ngay_ket_thuc"
+                    value="{{if .HopDong.NgayKetThuc}}{{.HopDong.NgayKetThuc.Format "2006-01-02"}}{{end}}">
             </div>
 
             <div class="form-group">
@@ -92,17 +130,161 @@
             <div class="form-group">
                 <label>Lương cơ bản (VNĐ/tháng):</label>
                 <input type="number" name="luong_co_ban"
-                       min="0" step="1000"
-                       value="{{.HopDong.LuongCoBan}}" required>
+                    min="0" step="1000"
+                    value="{{.HopDong.LuongCoBan}}" required>
             </div>
 
             <div class="form-group">
                 <label>Phụ cấp (VNĐ/tháng):</label>
                 <input type="number" name="phu_cap"
-                       min="0" step="1000"
-                       value="{{if .HopDong.PhuCap}}{{.HopDong.PhuCap}}{{end}}">
+                    min="0" step="1000"
+                    value="{{.HopDong.PhuCap}}">
             </div>
         </div>
+
+        {{end}}
+
+        <!-- HỢP ĐỒNG KINH DOANH -->
+        {{if eq .HopDong.NhomHopDong "kinh_doanh"}}
+
+        <div class="contract-form-section">
+            <h2>Điều 1 - Thông tin hợp đồng kinh doanh</h2>
+
+            <div class="form-group">
+                <label>Loại hợp đồng:</label>
+                <select name="loai_hop_dong" required>
+                    <option value="Hợp đồng phát triển phần mềm" {{if eq .HopDong.LoaiHopDong "Hợp đồng phát triển phần mềm"}}selected{{end}}>Hợp đồng phát triển phần mềm</option>
+                    <option value="Hợp đồng bảo trì phần mềm" {{if eq .HopDong.LoaiHopDong "Hợp đồng bảo trì phần mềm"}}selected{{end}}>Hợp đồng bảo trì phần mềm</option>
+                    <option value="Hợp đồng hợp tác kinh doanh" {{if eq .HopDong.LoaiHopDong "Hợp đồng hợp tác kinh doanh"}}selected{{end}}>Hợp đồng hợp tác kinh doanh</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Tên khách hàng / đối tác:</label>
+                <input type="text" name="doi_tac"
+                    value="{{.HopDong.DoiTac}}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Người đại diện:</label>
+                <input type="text" name="nguoi_dai_dien"
+                    value="{{.HopDong.NguoiDaiDien}}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Địa chỉ đối tác:</label>
+                <input type="text" name="dia_chi_doi_tac"
+                    value="{{.HopDong.DiaChiDoiTac}}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Ngày bắt đầu:</label>
+                <input type="date" name="ngay_bat_dau"
+                    value="{{if .HopDong.NgayBatDau}}{{.HopDong.NgayBatDau.Format "2006-01-02"}}{{end}}"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label>Ngày kết thúc:</label>
+                <input type="date" name="ngay_ket_thuc"
+                    value="{{if .HopDong.NgayKetThuc}}{{.HopDong.NgayKetThuc.Format "2006-01-02"}}{{end}}"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label>Tên phần mềm:</label>
+                <input type="text" name="ten_phan_mem"
+                    value="{{.HopDong.TenPhanMem}}">
+            </div>
+
+            <div class="form-group">
+                <label>Nội dung hợp đồng:</label>
+                <textarea name="noi_dung" rows="4">{{.HopDong.NoiDung}}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Giá trị hợp đồng (VNĐ):</label>
+                <input type="number" name="gia_tri"
+                    min="0" step="1000"
+                    value="{{.HopDong.GiaTri}}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Phương thức thanh toán:</label>
+                <input type="text" name="phuong_thuc_thanh_toan"
+                    value="{{.HopDong.PhuongThucThanhToan}}" required>
+            </div>
+        </div>
+
+        {{end}}
+
+        <!-- HỢP ĐỒNG VẬN HÀNH -->
+        {{if eq .HopDong.NhomHopDong "van_hanh"}}
+
+        <div class="contract-form-section">
+            <h2>Điều 1 - Thông tin hợp đồng vận hành</h2>
+
+            <div class="form-group">
+                <label>Loại hợp đồng:</label>
+                <select name="loai_hop_dong" required>
+                    <option value="Hợp đồng dịch vụ" {{if eq .HopDong.LoaiHopDong "Hợp đồng dịch vụ"}}selected{{end}}>Hợp đồng dịch vụ</option>
+                    <option value="Hợp đồng cơ sở vật chất" {{if eq .HopDong.LoaiHopDong "Hợp đồng cơ sở vật chất"}}selected{{end}}>Hợp đồng cơ sở vật chất</option>
+                    <option value="Hợp đồng truyền thông" {{if eq .HopDong.LoaiHopDong "Hợp đồng truyền thông"}}selected{{end}}>Hợp đồng truyền thông</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Tên đối tác / nhà cung cấp:</label>
+                <input type="text" name="doi_tac"
+                    value="{{.HopDong.DoiTac}}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Người đại diện:</label>
+                <input type="text" name="nguoi_dai_dien"
+                    value="{{.HopDong.NguoiDaiDien}}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Địa chỉ đối tác:</label>
+                <input type="text" name="dia_chi_doi_tac"
+                    value="{{.HopDong.DiaChiDoiTac}}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Ngày bắt đầu:</label>
+                <input type="date" name="ngay_bat_dau"
+                    value="{{if .HopDong.NgayBatDau}}{{.HopDong.NgayBatDau.Format "2006-01-02"}}{{end}}"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label>Ngày kết thúc:</label>
+                <input type="date" name="ngay_ket_thuc"
+                    value="{{if .HopDong.NgayKetThuc}}{{.HopDong.NgayKetThuc.Format "2006-01-02"}}{{end}}"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label>Nội dung hợp đồng:</label>
+                <textarea name="noi_dung" rows="4">{{.HopDong.NoiDung}}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Giá trị hợp đồng (VNĐ):</label>
+                <input type="number" name="gia_tri"
+                    min="0" step="1000"
+                    value="{{.HopDong.GiaTri}}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Phương thức thanh toán:</label>
+                <input type="text" name="phuong_thuc_thanh_toan"
+                    value="{{.HopDong.PhuongThucThanhToan}}" required>
+            </div>
+        </div>
+
+        {{end}}
 
         <div class="contract-form-section">
             <div class="form-group">
@@ -115,7 +297,9 @@
             <button type="submit" class="btn-save">
                 Xác nhận tái ký
             </button>
-            <a href="/hopdong/sap-het-han" class="btn-back">
+
+            <a href="{{if eq .TrangNguon "lich_su"}}/hopdong/lich-su{{else}}/hopdong/sap-het-han{{end}}"
+            class="btn-back">
                 Quay lại
             </a>
         </div>

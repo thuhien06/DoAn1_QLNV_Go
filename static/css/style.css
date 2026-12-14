@@ -43,7 +43,7 @@ h1 {
 /* Thông báo hợp đồng trên trang chủ ad*/
 .contract-notification {
     position: absolute;
-    top: 10px;
+    top: -10px;
     right: 20px;
 
     width: 190px;

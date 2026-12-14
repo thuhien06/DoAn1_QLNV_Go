@@ -720,3 +720,27 @@
     line-height: 1;
     z-index: 10;
 }
+
+/* Căn nút Trang chủ và Quản lý hợp đồng */
+.contract-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.nut-dieu-huong {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.nut-dieu-huong .btn-home {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    margin: 0;
+}
